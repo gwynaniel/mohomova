@@ -17,8 +17,9 @@ local function default()
 		lang = "en", xp = 0, skills = { lex = 0, aud = 0, gram = 0, wri = 0, spk = 0 }, acorns = 0, goal = 20,
 		days = {}, met = {}, frozen = {}, streak = 0, best = 0, freezes = 0, lastGoal = "",
 		done = {}, miss = {}, used = {},
-		st = { lessons = 0, correct = 0, ai = 0, perfect = 0, raids = 0, bestWrite = 0, talks = 0 },
+		st = { lessons = 0, correct = 0, ai = 0, perfect = 0, raids = 0, bestWrite = 0, talks = 0, quests = 0, weeks = 0 },
 		ach = {}, inv = {}, eq = {}, q = nil, wk = nil, day = nil,
+		start = {}, av = nil, idle = "breathe", idles = { "breathe" },
 	}
 end
 
@@ -225,10 +226,33 @@ local TESTS = {
 	raid = function(p) return p.st.raids >= 1 end,
 	tl25 = function(p) return Items.totalLvl(p.skills) >= 25 end,
 	c100 = function(p) return p.st.correct >= 100 end,
+	q10 = function(p) return (p.st.quests or 0) >= 10 end,
 }
+
+local IDLE_T = {
+	breathe = function() return true end,
+	wave = function(p) return Items.totalLvl(p.skills) >= 10 end,
+	read = function(p) return (p.st.quests or 0) >= 5 end,
+	hop = function(p) return Items.totalLvl(p.skills) >= 20 end,
+	dance = function(p) return (p.st.quests or 0) >= 15 end,
+	sleep = function(p) return (p.st.weeks or 0) >= 1 end,
+	magic = function(p) return (p.st.raids or 0) >= 1 end,
+	float = function(p) return Items.totalLvl(p.skills) >= 30 end,
+}
+function Progress.checkIdles(sess)
+	local p = sess.p
+	p.idles = p.idles or { "breathe" }
+	for _, i in Items.IDLES do
+		if not table.find(p.idles, i.id) and IDLE_T[i.id](p) then
+			table.insert(p.idles, i.id)
+			Progress.reward(sess, "Нова idle-анімація!", i.n .. " — оберіть її в профілі", nil, "idle")
+		end
+	end
+end
 
 function Progress.checkAch(sess)
 	local p = sess.p
+	Progress.checkIdles(sess)
 	for _, a in Items.ACH do
 		if not p.ach[a.id] and TESTS[a.id](p) then
 			p.ach[a.id] = dateKey(sess)
@@ -346,6 +370,7 @@ function Progress.snapshot(sess)
 		streak = p.streak, best = p.best, freezes = p.freezes, doneToday = p.lastGoal == t, week = week,
 		done = p.done, used = p.used, st = p.st, ach = p.ach, inv = p.inv, eq = p.eq,
 		quests = qs, rerolled = p.q.rerolled, bonus = p.q.bonus, wk = Progress.wk(sess), miss = missCount,
+		start = p.start, av = p.av, idle = p.idle, idles = p.idles,
 	}
 end
 

@@ -259,9 +259,15 @@ function Lessons.make(lang: string, unitIdx: number, opts: { noMatch: boolean? }
 	return rest
 end
 
-function Lessons.makeRaid(lang: string, n: number): { any }
+local LV = { A1 = 1, A2 = 2, B1 = 3, B2 = 4, C1 = 5, C2 = 6 }
+function Lessons.makeRaid(lang: string, n: number, p: any?): { any }
 	local all = {}
+	local maxLv = p and p.start and LV[p.start[lang] or "A1"] or 1
 	for i = 1, #Courses[lang].units do
+		local u = Courses[lang].units[i]
+		if (LV[u.lvl] or 1) > maxLv and not (p and p.done and (p.done[u.id] or 0) > 0) then
+			continue
+		end
 		for _, e in Lessons.make(lang, i, { noMatch = true }) do
 			if e.t ~= "speak" then
 				table.insert(all, e)
@@ -304,6 +310,153 @@ function Lessons.check(e: any, ans: string, lang: string): (boolean, string?, st
 		return false, nil, "Розпізнано: «" .. ans .. "». Послухайте зразок і спробуйте ще."
 	end
 	return Lessons.compare(ans, e.a, lang)
+end
+
+-- ---------- де саме помилка (RichText) ----------
+local function rt(s: string): string
+	return (tostring(s):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+local function chars(s: string): { string }
+	local t = {}
+	for _, c in utf8.codes(s) do
+		table.insert(t, utf8.char(c))
+	end
+	return t
+end
+local function lcs(a: { any }, b: { any }, eq: (any, any) -> boolean): { any }
+	local n, m = #a, #b
+	local d = {}
+	for i = 1, n + 1 do
+		d[i] = {}
+		for j = 1, m + 1 do
+			d[i][j] = 0
+		end
+	end
+	for i = n, 1, -1 do
+		for j = m, 1, -1 do
+			d[i][j] = eq(a[i], b[j]) and d[i + 1][j + 1] + 1 or math.max(d[i + 1][j], d[i][j + 1])
+		end
+	end
+	local ops, i, j = {}, 1, 1
+	while i <= n and j <= m do
+		if eq(a[i], b[j]) then
+			table.insert(ops, { t = "eq", g = a[i], w = b[j] }); i += 1; j += 1
+		elseif d[i + 1][j] >= d[i][j + 1] then
+			table.insert(ops, { t = "del", g = a[i] }); i += 1
+		else
+			table.insert(ops, { t = "ins", w = b[j] }); j += 1
+		end
+	end
+	while i <= n do table.insert(ops, { t = "del", g = a[i] }); i += 1 end
+	while j <= m do table.insert(ops, { t = "ins", w = b[j] }); j += 1 end
+	return ops
+end
+local RED, GREEN, MUTE, GOLD = "#ff9d84", "#c3d98a", "#a6b68b", "#ecd062"
+local function charMarks(g: string, w: string): (string, string)
+	local ops = lcs(chars(g), chars(w), function(x, y) return x == y end)
+	local gh, wh = "", ""
+	for _, o in ops do
+		if o.t == "eq" then
+			gh ..= rt(o.g); wh ..= rt(o.w)
+		elseif o.t == "del" then
+			gh ..= '<font color="' .. RED .. '"><u>' .. rt(o.g) .. "</u></font>"
+		else
+			wh ..= '<font color="' .. GREEN .. '"><u>' .. rt(o.w) .. "</u></font>"
+		end
+	end
+	return gh, wh
+end
+
+function Lessons.explain(given: string, want: string, lang: string): string
+	local L = Courses[lang]
+	local loose = (L == nil) or L.loose
+	local function key(w: string): string
+		w = apo(w)
+		return loose and fold(w) or lower(w)
+	end
+	local a, b = Lessons.toks(given), Lessons.toks(want)
+	if #a == 0 then return "" end
+	local ops = lcs(a, b, function(x, y) return key(x) == key(y) end)
+	local out = {}
+	local i = 1
+	while i <= #ops do
+		local o, n = ops[i], ops[i + 1]
+		if n and ((o.t == "del" and n.t == "ins") or (o.t == "ins" and n.t == "del")) then
+			table.insert(out, { t = "sub", g = o.t == "del" and o.g or n.g, w = o.t == "ins" and o.w or n.w })
+			i += 2
+		else
+			table.insert(out, o)
+			i += 1
+		end
+	end
+	local tips, tipSet, html = {}, {}, {}
+	local function tip(t) if not tipSet[t] then tipSet[t] = true; table.insert(tips, t) end end
+	for _, o in out do
+		if o.t == "eq" then
+			local same = loose and lower(o.g) == lower(o.w) or o.g == o.w
+			if same then
+				table.insert(html, rt(o.g))
+			else
+				local gh, wh = charMarks(o.g, o.w)
+				table.insert(html, '<font color="' .. GOLD .. '">' .. gh .. '</font> → <font color="' .. GREEN .. '"><b>' .. wh .. "</b></font>")
+				tip(fold(o.g) == fold(o.w) and lower(o.g) ~= lower(o.w) and "діакритика" or "регістр літер")
+			end
+		elseif o.t == "sub" then
+			if Lessons.sim(o.g, o.w) >= 0.5 then
+				local gh, wh = charMarks(o.g, o.w)
+				table.insert(html, '<font color="' .. RED .. '">' .. gh .. '</font> → <font color="' .. GREEN .. '"><b>' .. wh .. "</b></font>")
+				tip("написання")
+			else
+				table.insert(html, '<font color="' .. RED .. '"><s>' .. rt(o.g) .. '</s></font> → <font color="' .. GREEN .. '"><b>' .. rt(o.w) .. "</b></font>")
+				tip("слово")
+			end
+		elseif o.t == "del" then
+			table.insert(html, '<font color="' .. RED .. '"><s>' .. rt(o.g) .. "</s></font>")
+			tip("зайве слово")
+		else
+			table.insert(html, '<font color="' .. GREEN .. '"><b><u>' .. rt(o.w) .. "</u></b></font>")
+			tip("пропущене слово")
+		end
+	end
+	local function sorted(list)
+		local t = {}
+		for _, x in list do table.insert(t, key(x)) end
+		local joined = table.concat(t, " ")
+		table.sort(t)
+		return table.concat(t, " "), joined
+	end
+	local sa, ja = sorted(a)
+	local sb, jb = sorted(b)
+	if sa == sb and ja ~= jb then tip("порядок слів") end
+	local res = '<font color="' .. MUTE .. '">Ваша відповідь:</font> ' .. table.concat(html, " ")
+		.. '\n<font color="' .. MUTE .. '">Правильно:</font> <font color="' .. GREEN .. '"><b>' .. rt(want) .. "</b></font>"
+	if #tips > 0 then
+		res ..= '\n<font color="' .. MUTE .. '">Помилка: ' .. table.concat(tips, ", ") .. "</font>"
+	end
+	return res
+end
+
+-- Пояснення для будь-якого типу вправи.
+function Lessons.explainFor(e: any, ans: string, lang: string, ok: boolean, note: string?): string?
+	local t = e.t
+	if ok then
+		if note and (t == "write" or t == "listen_type" or t == "build") then
+			return Lessons.explain(ans, e.a, lang)
+		end
+		return nil
+	end
+	if t == "write" or t == "listen_type" or t == "build" or t == "speak" then
+		return Lessons.explain(ans, e.a, lang)
+	elseif t == "build_uk" then
+		return Lessons.explain(ans, e.a, "uk")
+	elseif t == "fill" then
+		local parts = string.split(e.q, "___")
+		return '<font color="' .. MUTE .. '">Ви вставили:</font> ' .. rt(parts[1]) .. '<font color="' .. RED .. '"><s>' .. rt(ans) .. "</s></font>" .. rt(parts[2] or "")
+			.. '\n<font color="' .. MUTE .. '">Правильно:</font> ' .. rt(parts[1]) .. '<font color="' .. GREEN .. '"><b>' .. rt(e.a) .. "</b></font>" .. rt(parts[2] or "")
+	elseif t ~= "match" then
+		return '<font color="' .. MUTE .. '">Ви обрали:</font> <font color="' .. RED .. '"><s>' .. rt(ans) .. '</s></font>\n<font color="' .. MUTE .. '">Правильно:</font> <font color="' .. GREEN .. '"><b>' .. rt(e.a) .. "</b></font>"
+	end
+	return nil
 end
 
 return Lessons

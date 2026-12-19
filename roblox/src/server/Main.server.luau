@@ -194,7 +194,8 @@ function A.answer(plr, sess, d)
 			table.insert(ls.q, c)
 		end
 	end
-	return { ok = ok, correct = e.a, note = note, msg = msg, why = (not ok and e.t == "fill") and e.why or nil, uk = e.t == "listen_type" and e.uk or nil }
+	local diff = Lessons.explainFor(e, tostring(d.ans or ""), ls.lang, ok, note)
+	return { ok = ok, correct = e.a, note = note, msg = msg, diff = diff, why = (not ok and e.t == "fill") and e.why or nil, uk = e.t == "listen_type" and e.uk or nil }
 end
 
 function A.skip(plr, sess, d)
@@ -222,6 +223,7 @@ function A.claim(plr, sess, d)
 	local q = sess.p.q and sess.p.q.list[tonumber(d.i) or 0]
 	if not q or q.claimed or Progress.qprog(sess, q) < q.n then return { err = "Ще не виконано" } end
 	q.claimed = true
+	sess.p.st.quests = (sess.p.st.quests or 0) + 1
 	sess.p.acorns += q.ac
 	Progress.skillXP(sess, q.sk, q.sxp)
 	Progress.reward(sess, "Контракт виконано", "+" .. q.ac .. " жолудів · +" .. q.sxp .. " XP " .. Items.SK[q.sk])
@@ -246,7 +248,9 @@ function A.claimWeek(plr, sess, d)
 	local w = Progress.wk(sess)
 	if w.lessons < 10 or w.claimed then return { err = "Ще не виконано" } end
 	w.claimed = true
+	sess.p.st.weeks = (sess.p.st.weeks or 0) + 1
 	Progress.rollChest(sess, 1)
+	Progress.checkAch(sess)
 end
 
 function A.buy(plr, sess, d)
@@ -321,6 +325,32 @@ function A.writeReview(plr, sess, d)
 end
 
 function A.profile(plr, sess, d) end
+
+local LV = { A1 = 1, A2 = 2, B1 = 3, B2 = 4, C1 = 5, C2 = 6 }
+function A.setStart(plr, sess, d)
+	if Courses[d.lang] and LV[d.lvl] then
+		sess.p.start[d.lang] = d.lvl
+	end
+end
+
+function A.setAv(plr, sess, d)
+	local a = type(d.av) == "table" and d.av or {}
+	local function n(v, max) v = tonumber(v) or 0; return math.clamp(math.floor(v), 0, max) end
+	local name = tostring(a.name or ""):sub(1, 40)
+	local ok, filtered = pcall(function()
+		return game:GetService("TextService"):FilterStringAsync(name, plr.UserId):GetNonChatStringForBroadcastAsync()
+	end)
+	sess.p.av = {
+		name = ok and filtered or "Мандрівник", sex = a.sex == "m" and "m" or "f",
+		skin = n(a.skin, 4), hair = n(a.hair, 2), hairCol = n(a.hairCol, 5), eyes = n(a.eyes, 5), outfit = n(a.outfit, 2), top = n(a.top, 5),
+	}
+end
+
+function A.setIdle(plr, sess, d)
+	if table.find(sess.p.idles or {}, d.id) then
+		sess.p.idle = d.id
+	end
+end
 
 Api.OnServerInvoke = function(plr: Player, action: string, d: any)
 	local sess = Progress.sessions[plr]

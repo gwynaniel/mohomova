@@ -51,6 +51,8 @@ Items.IT = {
 	s_barkvest = { n = "Жилет з кори", s = "body", sh = "vest", c = { "6b4f2e", "3d2a16" }, r = 0, price = 200 },
 	s_fireflies = { n = "Аура: Болотяні світлячки", s = "aura", sh = "aura", c = { "ecd062", "f6eedc" }, r = 1, price = 250 },
 	s_snail = { n = "Равлик-компаньйон", s = "pet", sh = "snail", c = { "b07a3a", "e9dfc4" }, r = 1, price = 300 },
+	p_cat = { n = "Кіт-моховик", s = "pet", sh = "cat", c = { "7a7a7a", "86ad52" }, r = 1, price = 350 },
+	p_shroom = { n = "Грибочок", s = "pet", sh = "shroom", c = { "d4573b", "f6eedc" }, r = 2 },
 	s_beret = { n = "Берет з моху", s = "head", sh = "acorn", c = { "4a6b2a", "86ad52" }, r = 0, price = 90 },
 	s_freeze = { n = "Мохова заморозка", s = "use", sh = "ice", c = { "6fb3b8", "e9f6f8" }, r = 1, price = 50, d = "Рятує стрік, якщо пропустити день. До 2 шт." },
 	r_beetle = { n = "Шолом з панцира жука", s = "head", sh = "helm", c = { "2f5a4a", "86c0a0" }, r = 1 },
@@ -68,7 +70,7 @@ Items.LVLIT = {
 	{ sk = "wri", l = 5, id = "l_inkquill" }, { sk = "wri", l = 15, id = "l_scribe" },
 	{ sk = "spk", l = 5, id = "l_horn" }, { sk = "spk", l = 15, id = "l_frog" },
 }
-Items.SHOP = { "s_freeze", "s_beret", "s_amanita", "s_lichen", "s_barkvest", "s_fireflies", "s_snail" }
+Items.SHOP = { "s_freeze", "s_beret", "s_amanita", "s_lichen", "s_barkvest", "s_fireflies", "s_snail", "p_cat" }
 Items.RAID = { "r_beetle", "r_amber", "r_moss", "r_cavedust", "r_toad", "r_goldcrown" }
 
 Items.ACH = {
@@ -89,6 +91,7 @@ Items.ACH = {
 	{ id = "raid", n = "Мисливець на тролів", d = "Переможіть першого боса", it = "i_trollfang" },
 	{ id = "tl25", n = "Мохова слава", d = "Загальний рівень 25", it = "i_spores" },
 	{ id = "c100", n = "Сотня влучань", d = "100 правильних відповідей · +100 жолудів", ac = 100 },
+	{ id = "q10", n = "Збирач контрактів", d = "Виконайте 10 контрактів", it = "p_shroom" },
 }
 
 Items.TOPICS = {
@@ -104,6 +107,11 @@ Items.TOPICS = {
 	{ id = "hotel", rp = true, t = "У готелі", d = "Рольова гра: заселення в готель.", p = "РОЛЬОВА ГРА. Ти — адміністратор готелю, студент заселяється. Спитай ім'я, на скільки ночей, розкажи про сніданок." },
 	{ id = "party", rp = true, t = "Знайомство", d = "Рольова гра: ви знайомитесь з новою людиною.", p = "РОЛЬОВА ГРА. Ти — новий знайомий студента. Представся, розпитай, звідки він і чим займається." },
 	{ id = "train", rp = true, t = "Квитки на потяг", d = "Рольова гра: купівля квитка в касі.", p = "РОЛЬОВА ГРА. Ти — касир на вокзалі, студент купує квиток. Спитай куди, коли, назви ціну й платформу." },
+}
+
+Items.IDLES = {
+	{ id = "breathe", n = "Спокій" }, { id = "wave", n = "Помах рукою" }, { id = "read", n = "Читання" }, { id = "hop", n = "Підстрибування" },
+	{ id = "dance", n = "Танець" }, { id = "sleep", n = "Дрімота" }, { id = "magic", n = "Чари" }, { id = "float", n = "Левітація" },
 }
 
 Items.BOSS = {

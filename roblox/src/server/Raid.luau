@@ -143,7 +143,7 @@ function Raid.join(plr: Player, lang: string): string?
 	if state.players[plr] then
 		return nil
 	end
-	state.players[plr] = { hearts = 3, combo = 0, hits = 0, wrong = 0, q = Lessons.makeRaid(state.lang, 12), k = 1 }
+	state.players[plr] = { hearts = 3, combo = 0, hits = 0, wrong = 0, q = Lessons.makeRaid(state.lang, 12, sess.p), k = 1 }
 	-- здоров'я росте з кількістю бійців
 	local n = 0
 	for _ in state.players do n += 1 end
@@ -164,7 +164,8 @@ function Raid.current(plr: Player)
 	local ps = state.players[plr]
 	if not ps then return nil end
 	if ps.k > #ps.q then
-		ps.q = Lessons.makeRaid(state.lang, 12)
+		local sp = Progress.sessions[plr]
+		ps.q = Lessons.makeRaid(state.lang, 12, sp and sp.p)
 		ps.k = 1
 	end
 	return { ex = Lessons.public(ps.q[ps.k]), state = publicState(), hearts = ps.hearts, combo = ps.combo, lang = state.lang }
@@ -178,7 +179,7 @@ function Raid.answer(plr: Player, ans: string)
 	local e = ps.q[ps.k]
 	local ok, note, msg = Lessons.check(e, ans, state.lang)
 	ps.k += 1
-	local res = { ok = ok, correct = e.a, note = note, msg = msg, why = e.why }
+	local res = { ok = ok, correct = e.a, note = note, msg = msg, why = e.why, diff = Lessons.explainFor(e, ans, state.lang, ok, note) }
 	if ok then
 		ps.combo += 1
 		local dmg = 10 + math.min(ps.combo - 1, 5) * 2

@@ -19,9 +19,10 @@ local COL = {
 	moss = H("86ad52"), mossd = H("4a6b2a"), lichen = H("c3d98a"), cap = H("d4573b"), capd = H("8c3221"), gold = H("ecd062"),
 	ice = H("6fb3b8"), dark = H("0e1509"), good = H("2e4a1a"), bad = H("4a2016"), red = H("ff9d84"),
 }
-local PX = Font.new("rbxasset://fonts/families/PressStart2P.json")
-local TX = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Medium)
-local TXB = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
+local PX = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.ExtraBold)
+local TX = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Medium)
+local TXB = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Bold)
+local PixelAvatar = require(script.Parent:WaitForChild("PixelAvatar"))
 
 local function new(class: string, props: { [string]: any }?, children: { Instance }?): any
 	local o = Instance.new(class)
@@ -58,8 +59,8 @@ local function nextOrder() order += 1 return order end
 
 local function text(parent: Instance, s: string, size: number?, color: Color3?, font: Font?, opts: { [string]: any }?): TextLabel
 	local t = new("TextLabel", {
-		Parent = parent, BackgroundTransparency = 1, Text = s, TextSize = size or 18, TextColor3 = color or COL.ink,
-		FontFace = font or TX, TextWrapped = true, RichText = true, TextXAlignment = Enum.TextXAlignment.Left,
+		Parent = parent, BackgroundTransparency = 1, Text = s, TextColor3 = color or COL.ink,
+		FontFace = font or TX, TextWrapped = true, RichText = true, TextSize = (font == PX) and math.floor((size or 18) * 1.35) or (size or 18), TextXAlignment = Enum.TextXAlignment.Left,
 		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = nextOrder(),
 	})
 	for k, v in opts or {} do (t :: any)[k] = v end
@@ -73,7 +74,7 @@ local function button(parent: Instance, s: string, style: string?, onClick: (() 
 	elseif style == "gold" then bgc, fg = COL.gold, H("2a2106")
 	elseif style == "off" then bgc, fg = H("3b4a30"), H("76866a") end
 	local b = new("TextButton", {
-		Parent = parent, Text = s, TextSize = 13, FontFace = PX, TextColor3 = fg, BackgroundColor3 = bgc, AutoButtonColor = style ~= "off",
+		Parent = parent, Text = s, TextSize = 17, FontFace = PX, TextColor3 = fg, BackgroundColor3 = bgc, AutoButtonColor = style ~= "off",
 		Size = UDim2.new(1, 0, 0, 50), TextWrapped = true, LayoutOrder = nextOrder(), BorderSizePixel = 0,
 	})
 	stroke(b, style == "alt" and COL.line or H("0c1308"), 3)
@@ -135,7 +136,7 @@ local panel = new("Frame", { Parent = gui, BackgroundColor3 = COL.bg, AnchorPoin
 new("UISizeConstraint", { Parent = panel, MaxSize = Vector2.new(820, 860) })
 stroke(panel, COL.line, 4)
 local head = new("Frame", { Parent = panel, BackgroundColor3 = COL.bg2, Size = UDim2.new(1, 0, 0, 52), BorderSizePixel = 0 })
-local headTitle = new("TextLabel", { Parent = head, BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -80, 1, 0), FontFace = PX, TextSize = 14, TextColor3 = COL.lichen, TextXAlignment = Enum.TextXAlignment.Left, Text = "" })
+local headTitle = new("TextLabel", { Parent = head, BackgroundTransparency = 1, Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -80, 1, 0), FontFace = PX, TextSize = 19, TextColor3 = COL.lichen, TextXAlignment = Enum.TextXAlignment.Left, Text = "" })
 local closeBtn = new("TextButton", { Parent = head, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(40, 40), Text = "X", FontFace = PX, TextSize = 14, TextColor3 = COL.mute, BackgroundColor3 = COL.bg })
 stroke(closeBtn)
 local body = new("ScrollingFrame", { Parent = panel, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 1, -52), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 8, ScrollBarImageColor3 = COL.line, BorderSizePixel = 0 })
@@ -244,6 +245,8 @@ closeBtn.Activated:Connect(function()
 end)
 
 -- ---------- екрани ----------
+local langLvls, curLvl
+local creator
 local home, unitMenu, theory, speakView, tutorView, questView, heroView, shopView, startLesson, startRaid, renderEx
 
 local function langTabs(parent: Instance, after: () -> ())
@@ -257,7 +260,7 @@ local function langTabs(parent: Instance, after: () -> ())
 		end)
 		b.Size = UDim2.fromOffset(0, 44)
 		b.AutomaticSize = Enum.AutomaticSize.X
-		b.TextSize = 11
+		b.TextSize = 15
 	end
 end
 
@@ -289,6 +292,20 @@ local function streakCard(parent: Instance)
 	end
 end
 
+local LVLNOTE = { sj = "Записи синдарину обмежені, тому курс сягає B1.", tlh = "Словник клінгонської обмежений, тому курс сягає B2." }
+function langLvls()
+	local out = {}
+	for _, l in Courses.LVLS do
+		for _, u in L().units do
+			if u.lvl == l then table.insert(out, l) break end
+		end
+	end
+	return out
+end
+function curLvl()
+	local l = P and P.start and P.start[langKey()]
+	return (l and table.find(langLvls(), l)) and l or "A1"
+end
 function home()
 	view = "home"
 	open("Стежка")
@@ -297,13 +314,32 @@ function home()
 	text(body, lang.self, 22, COL.ink, PX)
 	text(body, lang.blurb, 16, COL.mute)
 	streakCard(body)
-	for i, u in lang.units do
-		local done = P.done[u.id] or 0
-		local b = button(body, ("%d. %s — %s   (%d)"):format(i, u.title, u.sub, done), done >= 3 and "gold" or "", function()
-			unitMenu(i)
-		end, { TextXAlignment = Enum.TextXAlignment.Left, TextSize = 12, Size = UDim2.new(1, 0, 0, 60) })
-		local pb = new("Frame", { Parent = b, BackgroundColor3 = COL.dark, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 2), Size = UDim2.new(1, 0, 0, 6), BorderSizePixel = 0 })
-		new("Frame", { Parent = pb, BackgroundColor3 = COL.gold, Size = UDim2.fromScale(math.min(1, done / 3), 1), BorderSizePixel = 0 })
+	local cur = curLvl()
+	local lc = card(body, (P.start and P.start[langKey()]) and "Мій рівень" or "Оберіть свій рівень")
+	local lr = frame(lc, { BackgroundTransparency = 1 })
+	hlist(lr, 8, true)
+	for _, l in langLvls() do
+		local b = button(lr, l, l == cur and "gold" or "alt", function()
+			call("setStart", { lang = langKey(), lvl = l })
+			home()
+		end)
+		b.Size = UDim2.fromOffset(70, 44)
+	end
+	text(lc, (Courses.LVLNAME[cur] or "") .. ". Стежка почнеться з цього рівня, нижчі лишаються відкритими. " .. (LVLNOTE[langKey()] or ""), 15, COL.mute)
+	local ci = table.find(Courses.LVLS, cur) or 1
+	for _, l in langLvls() do
+		local li = table.find(Courses.LVLS, l) or 1
+		text(body, l .. " · " .. (Courses.LVLNAME[l] or ""), 15, li < ci and COL.mute or COL.gold, PX)
+		for i, u in lang.units do
+			if u.lvl == l then
+				local done = P.done[u.id] or 0
+				local b = button(body, ("%d. %s — %s   (%d)"):format(i, u.title, u.sub, done), done >= 3 and "gold" or (li < ci and "alt" or ""), function()
+					unitMenu(i)
+				end, { TextXAlignment = Enum.TextXAlignment.Left, TextSize = 16, Size = UDim2.new(1, 0, 0, 60) })
+				local pb = new("Frame", { Parent = b, BackgroundColor3 = COL.dark, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 2), Size = UDim2.new(1, 0, 0, 6), BorderSizePixel = 0 })
+				new("Frame", { Parent = pb, BackgroundColor3 = COL.gold, Size = UDim2.fromScale(math.min(1, done / 3), 1), BorderSizePixel = 0 })
+			end
+		end
 	end
 	local ll = 0
 	for _, u in lang.units do ll += P.done[u.id] or 0 end
@@ -357,7 +393,9 @@ local TITLES = {
 
 local function setFoot(kind: string, msg: string?, btnText: string?, onClick: (() -> ())?)
 	foot.Visible = true
-	body.Size = UDim2.new(1, 0, 1, -52 - 88)
+	local tall = msg and (#msg > 140) or false
+	foot.Size = UDim2.new(1, 0, 0, tall and 190 or 88)
+	body.Size = UDim2.new(1, 0, 1, -52 - (tall and 190 or 88))
 	foot.BackgroundColor3 = kind == "ok" and COL.good or kind == "no" and COL.bad or COL.bg2
 	footMsg.Text = msg or ""
 	footBtn.Text = btnText or "Перевірити"
@@ -449,11 +487,12 @@ local function doCheck()
 	local head2
 	if res.ok then
 		head2 = LS.raid and ("<b>Удар! −" .. tostring(res.dmg or 10) .. "</b>") or "<b>Чудово!</b>"
-		local extra = res.note and ("<br/>" .. esc(res.note)) or (res.uk and ("<br/>" .. esc(res.uk)) or "")
+		local extra = res.diff and ("<br/>" .. res.diff) or (res.note and ("<br/>" .. esc(res.note)) or (res.uk and ("<br/>" .. esc(res.uk)) or ""))
 		setFoot("ok", head2 .. extra, "Далі", nextFn)
 	else
 		head2 = LS.raid and "<b>Бос б'є у відповідь!</b>" or "<b>Майже!</b>"
-		local msg = res.msg and esc(res.msg) or ("Правильно: " .. esc(tostring(res.correct or "")))
+		local msg = res.diff or (res.msg and esc(res.msg) or ("Правильно: " .. esc(tostring(res.correct or ""))))
+		if res.diff and res.msg then msg = msg .. "<br/>" .. esc(res.msg) end
 		setFoot("no", head2 .. "<br/>" .. msg .. (res.why and ("<br/><font color=\"#a6b68b\">" .. esc(res.why) .. "</font>") or ""), "Далі", nextFn)
 	end
 	if res.win then
@@ -763,7 +802,7 @@ end
 function tutorView(mode: string, key: string)
 	view = "tutor"
 	inLesson = false
-	T = { mode = mode, key = key, level = T and T.level or "A1", log = {}, turns = 0, max = 8, busy = false }
+	T = { mode = mode, key = key, level = curLvl(), log = {}, turns = 0, max = 8, busy = false }
 	local lang = L()
 	local title = "Розмова"
 	if key:sub(1, 1) == "u" then
@@ -779,9 +818,9 @@ function tutorView(mode: string, key: string)
 	hlist(cfg, 8)
 	text(cfg, "Рівень:", 15, COL.mute, TX, { Size = UDim2.fromOffset(64, 40), AutomaticSize = Enum.AutomaticSize.None })
 	local lvBtns = {}
-	for _, lv in { "A1", "A2", "B1", "B2" } do
+	for _, lv in Courses.LVLS do
 		local b = button(cfg, lv, lv == T.level and "gold" or "alt", nil)
-		b.Size = UDim2.fromOffset(60, 40)
+		b.Size = UDim2.fromOffset(58, 40)
 		lvBtns[lv] = b
 		b.Activated:Connect(function()
 			T.level = lv
@@ -827,7 +866,7 @@ function tutorView(mode: string, key: string)
 		local function mini(s: string, fn: () -> ())
 			local b = button(br, s, "alt", fn)
 			b.Size = UDim2.fromOffset(130, 36)
-			b.TextSize = 10
+			b.TextSize = 14
 		end
 		if lang.voice then
 			mini("Слухати", function() Voice.say(r.reply or "") end)
@@ -968,9 +1007,101 @@ function questView()
 	button(r, "В бій", "red", function() startRaid() end)
 end
 
+local function eqItems()
+	local o = {}
+	for slot, id in P.eq or {} do
+		if Items.IT[id] then o[slot] = Items.IT[id] end
+	end
+	return o
+end
+
+function creator(first: boolean)
+	view = "create"
+	local d = table.clone(P.av or { name = "", sex = "f", skin = 0, hair = 0, hairCol = 0, eyes = 0, outfit = 0, top = 0 })
+	local function draw()
+		open(first and "Створіть персонажа" or "Вигляд персонажа")
+		local top = frame(body, { BackgroundTransparency = 1 })
+		hlist(top, 14)
+		local holder = frame(top, { BackgroundTransparency = 1, Size = UDim2.fromOffset(176, 176), AutomaticSize = Enum.AutomaticSize.None })
+		PixelAvatar.mount(holder, 176, function() return { av = d, items = first and {} or eqItems(), idle = "breathe" } end)
+		local right = frame(top, { BackgroundTransparency = 1, Size = UDim2.new(1, -200, 0, 0) })
+		vlist(right, 8)
+		text(right, "Ім'я", 15, COL.mute)
+		local nameBox = new("TextBox", { Parent = right, Size = UDim2.new(1, 0, 0, 46), Text = d.name or "", PlaceholderText = "Як вас звати?", ClearTextOnFocus = false,
+			FontFace = TXB, TextSize = 19, TextColor3 = COL.ink, PlaceholderColor3 = COL.mute, BackgroundColor3 = COL.dark, LayoutOrder = nextOrder() })
+		stroke(nameBox)
+		pad(nameBox, 8)
+		nameBox:GetPropertyChangedSignal("Text"):Connect(function() d.name = nameBox.Text:sub(1, 18) end)
+		text(right, "Стать", 15, COL.mute)
+		local sx = frame(right, { BackgroundTransparency = 1 })
+		hlist(sx, 8, true)
+		for _, o in { { "f", "Жіноча" }, { "m", "Чоловіча" } } do
+			local b = button(sx, o[2], d.sex == o[1] and "gold" or "alt", function() d.sex = o[1]; draw() end)
+			b.Size = UDim2.fromOffset(130, 44)
+		end
+		local function opts(title: string, names: { string }, key: string)
+			text(body, title, 15, COL.mute)
+			local r = frame(body, { BackgroundTransparency = 1 })
+			hlist(r, 8, true)
+			for i, n in names do
+				local b = button(r, n, d[key] == i - 1 and "gold" or "alt", function() d[key] = i - 1; draw() end)
+				b.Size = UDim2.fromOffset(0, 44)
+				b.AutomaticSize = Enum.AutomaticSize.X
+			end
+		end
+		local function swatches(title: string, cols: { string }, key: string)
+			text(body, title, 15, COL.mute)
+			local r = frame(body, { BackgroundTransparency = 1 })
+			hlist(r, 8, true)
+			for i, c in cols do
+				local b = new("TextButton", { Parent = r, Size = UDim2.fromOffset(44, 44), Text = "", BackgroundColor3 = Color3.fromHex(c), LayoutOrder = nextOrder() })
+				stroke(b, d[key] == i - 1 and COL.gold or COL.line, d[key] == i - 1 and 4 or 3)
+				b.Activated:Connect(function() d[key] = i - 1; draw() end)
+			end
+		end
+		opts("Зачіска", PixelAvatar.HAIR[d.sex], "hair")
+		swatches("Колір волосся", PixelAvatar.HAIRCOL, "hairCol")
+		swatches("Колір шкіри", PixelAvatar.SKIN, "skin")
+		swatches("Колір очей", PixelAvatar.EYECOL, "eyes")
+		opts("Базовий одяг", PixelAvatar.OUTFITS, "outfit")
+		swatches("Колір одягу", PixelAvatar.TOPCOL, "top")
+		button(body, first and "Почати навчання" or "Зберегти", "gold", function()
+			if d.name == "" then d.name = "Мандрівник" end
+			call("setAv", { av = d })
+			if first then home() else heroView() end
+		end)
+		if not first then button(body, "Скасувати", "alt", function() heroView() end) end
+	end
+	draw()
+end
+
 function heroView()
 	view = "hero"
-	open("Герой")
+	open("Мій профіль")
+	local top = card(body)
+	local row = frame(top, { BackgroundTransparency = 1 })
+	hlist(row, 14)
+	local holder = frame(row, { BackgroundTransparency = 1, Size = UDim2.fromOffset(176, 176), AutomaticSize = Enum.AutomaticSize.None })
+	PixelAvatar.mount(holder, 176, function() return { av = P.av or {}, items = eqItems(), idle = P.idle or "breathe" } end)
+	local info = frame(row, { BackgroundTransparency = 1, Size = UDim2.new(1, -200, 0, 0) })
+	vlist(info, 6)
+	text(info, esc((P.av and P.av.name) or "Мандрівник"), 24, COL.ink, PX)
+	text(info, "Загальний рівень " .. Items.totalLvl(P.skills), 16, COL.lichen, PX)
+	button(info, "Змінити вигляд", "alt", function() creator(false) end)
+	text(top, "Idle-анімація", 14, COL.gold, PX)
+	local ir = frame(top, { BackgroundTransparency = 1 })
+	hlist(ir, 8, true)
+	local IDESC = { breathe = "", wave = "рівень 10", read = "5 контрактів", hop = "рівень 20", dance = "15 контрактів", sleep = "тижневий похід", magic = "перемога над босом", float = "рівень 30" }
+	for _, i in Items.IDLES do
+		local has = table.find(P.idles or { "breathe" }, i.id) ~= nil
+		local b = button(ir, has and i.n or (i.n .. " · " .. IDESC[i.id]), (P.idle or "breathe") == i.id and "gold" or (has and "alt" or "off"), function()
+			call("setIdle", { id = i.id })
+			heroView()
+		end)
+		b.Size = UDim2.fromOffset(0, 42)
+		b.AutomaticSize = Enum.AutomaticSize.X
+		b.TextSize = 15
+	end
 	local s = card(body, "Загальний рівень " .. Items.totalLvl(P.skills))
 	text(s, ("Жолуді: %d · XP: %d · Найкращий стрік: %d"):format(P.acorns, P.xp, P.best), 16, COL.mute)
 	local grid = frame(s, { BackgroundTransparency = 1 })
@@ -1056,7 +1187,7 @@ local NAV = {
 	{ "Стежка", function() home() end },
 	{ "Спікінг", function() speakView() end },
 	{ "Квести", function() questView() end },
-	{ "Герой", function() heroView() end },
+	{ "Профіль", function() heroView() end },
 	{ "Крамниця", function() shopView() end },
 }
 for _, n in NAV do
@@ -1070,7 +1201,7 @@ for _, n in NAV do
 	end)
 	b.Size = UDim2.fromOffset(0, 42)
 	b.AutomaticSize = Enum.AutomaticSize.X
-	b.TextSize = 11
+	b.TextSize = 15
 end
 
 Push.OnClientEvent:Connect(function(kind: string, a: any, b: any)
@@ -1132,6 +1263,10 @@ task.spawn(function()
 	local res = call("init", { tz = offset })
 	if res.profile then
 		updateHud()
+		if not P.av then
+			creator(true)
+			return
+		end
 		home()
 		local intro = card(body)
 		text(intro, "Ласкаво просимо до Мохомови! Ходіть лісом: гриби-хатинки — школи мов, Мудрий Мухомор дає контракти, Сова-вчителька чекає на розмову, а на арені позаду — спільний рейд на боса. Або просто користуйтесь меню внизу.", 16, COL.mute)
