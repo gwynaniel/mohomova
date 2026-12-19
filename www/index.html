@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="fonts.css">
 <script>try{const u=(JSON.parse(localStorage.getItem('mohomova-v1')||'{}').ui)||{};if(u.font&&u.font!=='std')document.documentElement.dataset.font=u.font;if(u.size&&u.size!=='m')document.documentElement.dataset.size=u.size}catch(e){}</script>
 <script src="native.js"></script>
+<script src="levels.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#16210e;--bg2:#1e2c14;--card:#283a1d;--line:#3e5a2a;--ink:#eef3dc;--mute:#a6b68b;--moss:#86ad52;--mossd:#4a6b2a;--lichen:#c3d98a;--cap:#d4573b;--capd:#8c3221;--gold:#ecd062;--px:'Nunito',system-ui,sans-serif;--tx:'Nunito',system-ui,sans-serif;--ls:0;--ws:0;--lh:1.5}
 :root[data-font=dys]{--px:'Andika',system-ui,sans-serif;--tx:'Andika',system-ui,sans-serif;--ls:.035em;--ws:.14em;--lh:1.7}
@@ -68,6 +69,7 @@ main{padding-bottom:140px}
 .hero .over>div{margin-right:auto}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 .path{display:grid;gap:4px;margin:26px 0 10px;position:relative}
+.lvh{font:800 17px var(--px);color:var(--gold);margin:22px 0 6px;padding:8px 12px;border-left:6px solid var(--gold);background:var(--bg2)}.lvh.dim,.node.dim{opacity:.55}
 .node{display:flex;align-items:center;gap:14px;background:none;border:0;padding:6px;text-align:left}
 .node:nth-child(4n+2){margin-left:18%}.node:nth-child(4n+3){margin-left:34%}.node:nth-child(4n+4){margin-left:18%}
 .orb{flex:none;width:74px;height:70px;display:grid;place-items:center;font:800 23px var(--px);background:var(--moss);color:#132009;box-shadow:0 6px 0 var(--mossd),inset -6px -6px 0 rgba(0,0,0,.18);clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
@@ -397,6 +399,11 @@ tlh:{name:'Клінгонська',self:'tlhIngan Hol',code:'KL',tts:'en',ss:'en
   write:'Поставте клінгонською 2 питання (хто? де?), дайте один наказ і порахуйте до п\u2019яти.'}
  ]}
 };
+const LVLS=['A1','A2','B1','B2','C1','C2'];
+const LVLNAME={A1:'Початковий',A2:'Елементарний',B1:'Середній',B2:'Вище середнього',C1:'Просунутий',C2:'Вільне володіння'};
+const LVLNOTE={sj:'Записи синдарину в Толкіна обмежені, тому курс сягає B1.',tlh:'Словник клінгонської обмежений, тому курс сягає B2.'};
+for(const [k,L0] of Object.entries(LANGS)){L0.units.forEach(u=>{u.lvl=u.lvl||'A1'});const extra=(window.MOHO_LEVELS||{})[k];if(extra)L0.units.push(...extra)}
+const langLvls=k=>LVLS.filter(l=>LANGS[k].units.some(u=>u.lvl===l));
 
 /* ============================ SPEAKING TOPICS ============================ */
 const TOPICS=[
@@ -420,9 +427,9 @@ const KEY='mohomova-v1';
 const SK={lex:'Лексика',aud:'Аудіювання',gram:'Граматика',wri:'Письмо',spk:'Мовлення'};
 const TYPE_SK={pick:'lex',match:'lex',listen_pick:'aud',listen_type:'aud',fill:'gram',build:'wri',build_uk:'wri',write:'wri',speak:'spk'};
 const BOSS={en:{n:'Дракон Неправильних Дієслів',c:['#6b3a8a','#3d1f52']},ro:{n:'Стригой Діакритики',c:['#9aa08a','#5e6452']},sj:{n:'Болотяний троль Мутацій',c:['#4d6b3a','#2c4419']},tlh:{n:'Тарг-берсерк',c:['#8a4a2b','#5a2a16']}};
-const DEF={lang:'en',xp:0,skills:{lex:0,aud:0,gram:0,wri:0,spk:0},acorns:0,goal:20,days:{},met:{},frozen:{},streak:0,best:0,freezes:0,lastGoal:'',done:{},miss:{},used:{},st:{lessons:0,correct:0,ai:0,perfect:0,raids:0,bestWrite:0,talks:0},ach:{},inv:[],eq:{},q:null,wk:null,day:null,ui:{font:'std',size:'m'}};
+const DEF={lang:'en',xp:0,skills:{lex:0,aud:0,gram:0,wri:0,spk:0},acorns:0,goal:20,days:{},met:{},frozen:{},streak:0,best:0,freezes:0,lastGoal:'',done:{},miss:{},used:{},st:{lessons:0,correct:0,ai:0,perfect:0,raids:0,bestWrite:0,talks:0},ach:{},inv:[],eq:{},q:null,wk:null,day:null,ui:{font:'std',size:'m'},start:{}};
 let S;
-function loadS(r){r=r||{};S=Object.assign(JSON.parse(JSON.stringify(DEF)),r);S.skills=Object.assign({},DEF.skills,r.skills||{});S.st=Object.assign({},DEF.st,r.st||{});S.ui=Object.assign({},DEF.ui,r.ui||{});if(!LANGS[S.lang])S.lang='en'}
+function loadS(r){r=r||{};S=Object.assign(JSON.parse(JSON.stringify(DEF)),r);S.skills=Object.assign({},DEF.skills,r.skills||{});S.st=Object.assign({},DEF.st,r.st||{});S.ui=Object.assign({},DEF.ui,r.ui||{});S.start=Object.assign({},r.start||{});if(!LANGS[S.lang])S.lang='en'}
 loadS(null);
 try{const r=localStorage.getItem(KEY);if(r)loadS(JSON.parse(r))}catch(e){}
 let docRef=null,saving=false,pend=false,saveT=null;
@@ -709,6 +716,7 @@ function go(v){stopMic();stopSay();const f=$('foot');if(f)f.remove();view=v;rend
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('logo').onclick=()=>go('home');
 function render(){applyUi();setNav();stats();({home,speak:speakView,quests:questView,hero:heroView,shop:shopView,lesson:lessonView,theory:theoryView,tutor:tutorView}[view]||home)()}
+function curLvl(){const l=S.start[S.lang];return langLvls(S.lang).includes(l)?l:'A1'}
 function unitPct(u){return Math.min(1,(S.done[u.id]||0)/3)}
 function langLessons(k){return LANGS[k].units.reduce((a,u)=>a+(S.done[u.id]||0),0)}
 function langTabs(){return `<div class="tabs" role="group" aria-label="Мова">${Object.entries(LANGS).map(([k,v])=>`<button class="tab" data-l="${k}" aria-pressed="${k===S.lang}">${v.code} · ${esc(v.name)}</button>`).join('')}</div>`}
@@ -729,20 +737,22 @@ function home(){
  <section class="hero"><canvas id="cv"></canvas><div class="over"><div><h1>${esc(lang.self)}</h1><p>${esc(lang.name)} · уроків пройдено: ${ll}</p></div><button class="btn gold" id="go">Продовжити</button></div></section>
  <p class="note">${esc(lang.blurb)}</p>
  ${streakCard()}
- <div class="path">${lang.units.map((u,i)=>`<button class="node ${unitPct(u)>=1?'done':''}" data-u="${i}"><span class="orb">${i+1}</span><span><span class="t">${esc(u.title)}</span><br><span class="s">${esc(u.sub)}</span><span class="bar"><b style="width:${unitPct(u)*100}%"></b></span></span></button>`).join('')}</div>
+ <section class="card"><h3>${S.start[S.lang]?'Мій рівень':'Оберіть свій рівень'}</h3><div class="cfg">${langLvls(S.lang).map(l=>`<button class="btn ${l===curLvl()?'gold':'alt'}" data-lv="${l}">${l}</button>`).join('')}</div><p class="note">${esc(LVLNAME[curLvl()])}. Стежка почнеться з цього рівня, нижчі лишаються відкритими для повторення. ${esc(LVLNOTE[S.lang]||'')}</p></section>
+ <div class="path">${langLvls(S.lang).map(l=>`<div class="lvh ${LVLS.indexOf(l)<LVLS.indexOf(curLvl())?'dim':''}">${l} · ${esc(LVLNAME[l])}</div>`+lang.units.map((u,i)=>u.lvl!==l?'':`<button class="node ${unitPct(u)>=1?'done':''} ${LVLS.indexOf(l)<LVLS.indexOf(curLvl())?'dim':''}" data-u="${i}"><span class="orb">${i+1}</span><span><span class="t">${esc(u.title)}</span><br><span class="s">${esc(u.sub)}</span><span class="bar"><b style="width:${unitPct(u)*100}%"></b></span></span></button>`).join('')).join('')}</div>
  <div class="actions">
   <button class="btn red" id="raid" ${ll>=3?'':'disabled'}>Рейд: ${esc(BOSS[S.lang].n)}<small>${ll>=3?'Бій з босом за скриню з предметами':'Відкриється після 3 уроків цією мовою ('+ll+'/3)'}</small></button>
   <button class="btn alt" id="rev" ${miss?'':'disabled'}>Повторення помилок<small>${miss?miss+' завдань чекають':'Помилок поки немає'}</small></button>
  </div>`;
  scene($('cv'),{en:53,ro:7,sj:31,tlh:113}[S.lang]);bindTabs();bindStreak();
  app.querySelectorAll('.node').forEach(b=>b.onclick=()=>unitSheet(+b.dataset.u));
- $('go').onclick=()=>{const i=lang.units.findIndex(u=>unitPct(u)<1);startLesson(i<0?lang.units.length-1:i)};
+ $('go').onclick=()=>{const si=LVLS.indexOf(curLvl());let i=lang.units.findIndex(u=>LVLS.indexOf(u.lvl)>=si&&unitPct(u)<1);if(i<0)i=lang.units.findIndex(u=>unitPct(u)<1);startLesson(i<0?lang.units.length-1:i)};
+ app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{S.start[S.lang]=b.dataset.lv;persist();home()});
  $('raid').onclick=startRaid;$('rev').onclick=startReview;
  showReward();
 }
 function unitSheet(i){
  const u=L().units[i];
- $('sheetBox').innerHTML=`<button class="x" id="sx" aria-label="Закрити">X</button><h2>${i+1}. ${esc(u.title)}</h2><p class="note">${esc(u.sub)} · уроків пройдено: ${S.done[u.id]||0}</p>
+ $('sheetBox').innerHTML=`<button class="x" id="sx" aria-label="Закрити">X</button><h2>${i+1}. ${esc(u.title)}</h2><p class="note">${u.lvl} · ${esc(u.sub)} · уроків пройдено: ${S.done[u.id]||0}</p>
  <div class="grid"><button class="btn" id="s1">Урок</button><button class="btn alt" id="s2">Теорія і словник</button>
  <button class="btn alt" id="s3" ${sample?'':'disabled'}>Письмо з перевіркою ШІ</button><button class="btn red" id="s4" ${sample?'':'disabled'}>Розмова на тему юніта</button></div>`;
  $('sheet').classList.add('on');
@@ -837,7 +847,7 @@ function makeLesson(u,lightAll){
  const m=ex.find(e=>e.t==='match');const rest=shuf(ex.filter(e=>e!==m));rest.splice(2,0,m);
  return rest;
 }
-function makeRaid(){const all=L().units.flatMap(u=>makeLesson(u).filter(e=>e.t!=='match'&&e.t!=='speak'));return shuf(all).slice(0,14)}
+function makeRaid(){const si=LVLS.indexOf(curLvl());const all=L().units.filter(u=>LVLS.indexOf(u.lvl)<=si||S.done[u.id]).flatMap(u=>makeLesson(u).filter(e=>e.t!=='match'&&e.t!=='speak'));return shuf(all).slice(0,14)}
 function startLesson(i){closeSheet();LS={unit:i,q:makeLesson(L().units[i]),k:0,right:0,wrong:0,state:'ask',ans:null,mode:'lesson'};go('lesson')}
 function startReview(){const m=(S.miss[S.lang]||[]).slice(-12);if(!m.length)return;LS={unit:-1,q:shuf(m.map(x=>JSON.parse(JSON.stringify(x)))),k:0,right:0,wrong:0,state:'ask',ans:null,mode:'review'};go('lesson')}
 function startRaid(){if(langLessons(S.lang)<3)return;LS={unit:-1,q:makeRaid(),k:0,right:0,wrong:0,state:'ask',ans:null,mode:'raid',hp:100,hearts:3,combo:0};go('lesson')}
@@ -980,7 +990,7 @@ function topicInfo(key){
  if(key&&key.startsWith('s:')){const t=TOPICS.find(x=>x.id===key.slice(2));if(t)return{title:t.t,desc:t.p,rp:t.rp}}
  return{title:'Вільна розмова',desc:'вільна розмова на побутові теми'};
 }
-function openTutor(mode,key){closeSheet();stopMic();T={mode,key:key||'s:day',level:'A1',msgs:[],busy:false,auto:true,draft:'',summary:null};go('tutor')}
+function openTutor(mode,key){closeSheet();stopMic();T={mode,key:key||'s:day',level:curLvl(),msgs:[],busy:false,auto:true,draft:'',summary:null};go('tutor')}
 function tutorView(){
  const lang=L(),ti=topicInfo(T.key);
  const voiceNote=dict?(lang.approx?'Мовлення розпізнається англійською — вимовляйте за правилами англійської, учитель зрозуміє.':''):'Голосове введення працює в Chrome і в застосунку Claude для ПК; тут можна друкувати, а вчитель відповідає голосом.';
@@ -988,7 +998,7 @@ function tutorView(){
  const opt=(v,t)=>`<option value="${v}" ${T.key===v?'selected':''}>${esc(t)}</option>`;
  app.innerHTML=`<div class="ls-top"><button class="btn alt" id="bk">Назад</button><h2 style="font-size:16px">${T.mode==='write'?'Письмо':'Спікінг'} · ${esc(ti.title)}</h2></div>
  <div class="cfg"><label>Тема <select id="tp">${T.mode==='write'?lang.units.map((u,i)=>opt('u'+i,u.title)).join(''):`<optgroup label="Розмова">${TOPICS.filter(t=>!t.rp).map(t=>opt('s:'+t.id,t.t)).join('')}</optgroup><optgroup label="Рольові ситуації">${TOPICS.filter(t=>t.rp).map(t=>opt('s:'+t.id,t.t)).join('')}</optgroup><optgroup label="Юніти">${lang.units.map((u,i)=>opt('u'+i,u.title)).join('')}</optgroup>`}</select></label>
- <label>Рівень <select id="lv">${['A1','A2','B1','B2'].map(l=>`<option ${T.level===l?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label>Рівень <select id="lv">${LVLS.map(l=>`<option ${T.level===l?'selected':''}>${l}</option>`).join('')}</select></label>
  <label><input type="checkbox" id="au" ${T.auto?'checked':''}> Озвучувати</label></div>
  <p class="note">${esc(voiceNote)}</p>
  ${T.mode==='write'?`<div class="theory"><h3>Завдання</h3><p>${esc(ti.write||'')}</p></div>`:''}
