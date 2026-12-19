@@ -807,7 +807,7 @@ function questView(){
 
 function creator(first){
  view='create';setNav();const A=MohoAvatar;
- const d=S.av?JSON.parse(JSON.stringify(S.av)):{name:'',sex:'f',skin:0,hair:0,hairCol:0,outfit:0,top:0};
+ const d=S.av?JSON.parse(JSON.stringify(S.av)):{name:'',sex:'f',skin:0,hair:0,hairCol:0,outfit:0,top:0,eyes:0};
  const sw=(arr,key)=>arr.map((c,i)=>`<button class="swc ${d[key]===i?'on':''}" data-k="${key}" data-v="${i}" style="background:${c}" aria-label="${key} ${i+1}"></button>`).join('');
  const opt=(names,key)=>names.map((n,i)=>`<button class="btn ${d[key]===i?'gold':'alt'}" data-k="${key}" data-v="${i}">${esc(n)}</button>`).join('');
  function draw(){
@@ -817,6 +817,7 @@ function creator(first){
   <p class="note">Зачіска</p><div class="cfg">${opt(A.HAIR[d.sex],'hair')}</div>
   <p class="note">Колір волосся</p><div class="cfg">${sw(A.HAIRCOL,'hairCol')}</div>
   <p class="note">Колір шкіри</p><div class="cfg">${sw(A.SKIN,'skin')}</div>
+  <p class="note">Колір очей</p><div class="cfg">${sw(A.EYECOL,'eyes')}</div>
   <p class="note">Базовий одяг</p><div class="cfg">${opt(A.OUTFITS,'outfit')}</div>
   <p class="note">Колір одягу</p><div class="cfg">${sw(A.TOPCOL,'top')}</div>
   <button class="btn gold" id="avok" style="width:100%;margin-top:18px">${first?'Почати навчання':'Зберегти'}</button>${first?'':'<button class="btn alt" id="avx" style="width:100%;margin-top:12px">Скасувати</button>'}</section>`;
@@ -831,7 +832,7 @@ function creator(first){
 }
 function heroView(){
  const own=S.inv.filter(id=>IT[id]);
- const A=MohoAvatar,av=S.av||{name:'',sex:'f',skin:0,hair:0,hairCol:0,outfit:0,top:0};S.idles=S.idles||['breathe'];
+ const A=MohoAvatar,av=S.av||{name:'',sex:'f',skin:0,hair:0,hairCol:0,outfit:0,top:0,eyes:0};S.idles=S.idles||['breathe'];
  app.innerHTML=`<section class="card"><div class="av"><canvas id="avc" class="avbig"></canvas><div><b style="font:800 24px var(--px);color:var(--ink)">${esc(av.name||'Мандрівник')}</b><p style="margin:4px 0 0;font:800 17px var(--px);color:var(--lichen)">Загальний рівень ${totalLvl()}</p><p class="note">Жолуді: ${S.acorns} · XP: ${S.xp} · Найкращий стрік: ${S.best}</p><button class="btn alt" id="edav" style="margin-top:10px">Змінити вигляд</button></div></div>
  <h3 style="margin-top:18px">Idle-анімація</h3><div class="idles">${A.IDLES.map(i=>{const on=S.idles.includes(i.id);return `<button class="btn ${S.idle===i.id?'gold':'alt'}" data-idle="${i.id}" ${on?'':'disabled'} title="${esc(i.d)}">${esc(i.n)}${on?'':`<small>${esc(i.d)}</small>`}</button>`}).join('')}</div></section>
  <section class="card"><h3>Навички</h3><div class="skills">${Object.keys(SK).map(k=>{const x=S.skills[k],l=lvl(x),a=XPT[l-1],b=XPT[l]||a+1;return `<div class="sk">${esc(SK[k])}<b>${l}</b><div class="prog"><b style="width:${l>=99?100:(x-a)/(b-a)*100}%"></b></div><small style="color:var(--mute);font-size:13px">${x} / ${b} XP</small></div>`}).join('')}</div></section>

@@ -6,6 +6,8 @@
   A.SKIN_N = ['Світла', 'Пшенична', 'Смаглява', 'Темна', 'Гоблінська'];
   A.HAIRCOL = ['#5a3a1e', '#1f1810', '#e0b65a', '#b0473a', '#5e8436', '#d6d6e6'];
   A.HAIRCOL_N = ['Каштанове', 'Чорне', 'Русяве', 'Руде', 'Мохове', 'Срібне'];
+  A.EYECOL = ['#6a4426', '#3a6ab0', '#4a8a3a', '#7a8494', '#c9952e', '#8a4ab0'];
+  A.EYECOL_N = ['Карі', 'Блакитні', 'Зелені', 'Сірі', 'Бурштинові', 'Фіолетові'];
   A.TOPCOL = ['#86ad52', '#d4573b', '#4a7fb0', '#c9a44a', '#8a6a44', '#7a4a9a'];
   A.HAIR = {
     f: ['Довге пряме', 'Хвостик', 'Кучеряве каре'],
@@ -35,24 +37,33 @@
   function P(c, x, y, w, h) { X.fillStyle = c; X.fillRect(OX + x, OY + y, w || 1, h || 1); }
   // контур: прямокутник з темною обводкою (класичний піксель-арт)
   function box(c, x, y, w, h) { P(shade(c, 0.55), x - 1, y, w + 2, h); P(shade(c, 0.55), x, y - 1, w, h + 2); P(c, x, y, w, h); }
+  // Округла фігура: кути зрізані сходинками радіуса r, темний контур по краю.
+  function inset(i, h, r) { if (i < r) return r - i; if (i > h - 1 - r) return i - (h - 1 - r); return 0; }
+  function blob(c, x, y, w, h, r, rTopOnly) {
+    var o = shade(c, 0.55), k, n;
+    for (k = 0; k < h; k++) { n = (rTopOnly && k > h / 2) ? 0 : inset(k, h, r); P(o, x + n - 1, y + k, w - 2 * n + 2, 1); }
+    n = inset(0, h, r); P(o, x + n, y - 1, w - 2 * n, 1);
+    n = rTopOnly ? 0 : inset(h - 1, h, r); P(o, x + n, y + h, w - 2 * n, 1);
+    for (k = 0; k < h; k++) { n = (rTopOnly && k > h / 2) ? 0 : inset(k, h, r); P(c, x + n, y + k, w - 2 * n, 1); }
+  }
 
   // ---------- волосся ----------
   function hairBack(av, by) {
     var c = A.HAIRCOL[av.hairCol || 0];
-    if (av.sex === 'f' && av.hair === 0) { box(c, 12, 10 + by, 14, 14); }
-    if (av.sex === 'f' && av.hair === 2) { box(c, 12, 10 + by, 14, 8); }
+    if (av.sex === 'f' && av.hair === 0) { blob(c, 12, 10 + by, 14, 14, 2); }
+    if (av.sex === 'f' && av.hair === 2) { blob(c, 12, 10 + by, 14, 8, 2); }
   }
   function hairFront(av, by) {
     var c = A.HAIRCOL[av.hairCol || 0], d = shade(c, 0.75), l = shade(c, 1.25);
     var s = av.sex, h = av.hair;
     if (s === 'f') {
-      if (h === 0) { box(c, 13, 6 + by, 12, 4); P(c, 13, 10 + by, 2, 5); P(c, 23, 10 + by, 2, 5); P(l, 15, 7 + by, 4, 1); P(d, 19, 9 + by, 4, 1); }
-      if (h === 1) { box(c, 13, 6 + by, 12, 4); P(c, 13, 10 + by, 1, 3); P(c, 24, 10 + by, 1, 2); box(c, 26, 9 + by, 2, 7); P('#d4573b', 25, 9 + by, 1, 2); P(l, 15, 7 + by, 5, 1); }
-      if (h === 2) { box(c, 12, 5 + by, 14, 5); P(c, 12, 10 + by, 2, 6); P(c, 24, 10 + by, 2, 6); P(d, 14, 5 + by, 1, 1); P(d, 17, 5 + by, 1, 1); P(d, 21, 5 + by, 1, 1); P(l, 15, 7 + by, 2, 1); P(l, 19, 6 + by, 2, 1); }
+      if (h === 0) { blob(c, 13, 6 + by, 12, 4, 2, true); P(c, 13, 10 + by, 2, 5); P(c, 23, 10 + by, 2, 5); P(l, 15, 7 + by, 4, 1); P(d, 19, 9 + by, 4, 1); }
+      if (h === 1) { blob(c, 13, 6 + by, 12, 4, 2, true); P(c, 13, 10 + by, 1, 3); P(c, 24, 10 + by, 1, 2); blob(c, 26, 9 + by, 3, 7, 1); P('#d4573b', 25, 9 + by, 1, 2); P(l, 15, 7 + by, 5, 1); }
+      if (h === 2) { blob(c, 12, 5 + by, 14, 5, 2, true); P(c, 12, 10 + by, 2, 6); P(c, 24, 10 + by, 2, 6); P(d, 14, 5 + by, 1, 1); P(d, 17, 5 + by, 1, 1); P(d, 21, 5 + by, 1, 1); P(l, 15, 7 + by, 2, 1); P(l, 19, 6 + by, 2, 1); }
     } else {
-      if (h === 0) { box(c, 13, 6 + by, 12, 3); P(c, 13, 9 + by, 1, 3); P(c, 24, 9 + by, 1, 3); P(l, 15, 7 + by, 6, 1); }
-      if (h === 1) { box(c, 13, 6 + by, 12, 3); P(c, 13, 5 + by, 2, 1); P(c, 16, 4 + by, 2, 2); P(c, 20, 5 + by, 2, 1); P(c, 23, 4 + by, 1, 2); P(c, 14, 9 + by, 2, 2); P(c, 22, 9 + by, 2, 1); P(l, 17, 7 + by, 3, 1); }
-      if (h === 2) { box(c, 13, 6 + by, 12, 3); box(c, 17, 2 + by, 4, 3); P(c, 13, 9 + by, 1, 2); P(c, 24, 9 + by, 1, 2); P(l, 18, 3 + by, 2, 1); P(d, 16, 5 + by, 6, 1); }
+      if (h === 0) { blob(c, 13, 6 + by, 12, 3, 2, true); P(c, 13, 9 + by, 1, 3); P(c, 24, 9 + by, 1, 3); P(l, 15, 7 + by, 6, 1); }
+      if (h === 1) { blob(c, 13, 6 + by, 12, 3, 2, true); P(c, 13, 5 + by, 2, 1); P(c, 16, 4 + by, 2, 2); P(c, 20, 5 + by, 2, 1); P(c, 23, 4 + by, 1, 2); P(c, 14, 9 + by, 2, 2); P(c, 22, 9 + by, 2, 1); P(l, 17, 7 + by, 3, 1); }
+      if (h === 2) { blob(c, 13, 6 + by, 12, 3, 2, true); blob(c, 17, 2 + by, 4, 3, 1); P(c, 13, 9 + by, 1, 2); P(c, 24, 9 + by, 1, 2); P(l, 18, 3 + by, 2, 1); P(d, 16, 5 + by, 6, 1); }
     }
   }
 
@@ -65,38 +76,37 @@
     var pants = '#4a3a2a', shoe = '#2a1e14';
     // ноги
     if (av.outfit === 2) { // сукня
-      box(top, 13, 25 + by, 12, 5); P(topD, 13, 29 + by, 12, 1);
+      blob(top, 13, 25 + by, 12, 5, 1); P(topD, 13, 29 + by, 12, 1);
       P(skin, 15, 31, 2, 2); P(skin, 21, 31, 2, 2);
     } else {
       var legC = av.outfit === 1 ? '#3a5a8a' : pants;
-      box(legC, 14, 25 + by, 4, 7 - by); box(legC, 20, 25 + by, 4, 7 - by);
+      blob(legC, 14, 25 + by, 4, 7 - by, 1); blob(legC, 20, 25 + by, 4, 7 - by, 1);
     }
-    box(shoe, 14, 32, 4, 2); box(shoe, 20, 32, 4, 2);
+    blob(shoe, 13, 32, 5, 2, 1); blob(shoe, 20, 32, 5, 2, 1);
     // тулуб
-    box(top, 13, 17 + by, 12, 8);
+    blob(top, 13, 17 + by, 12, 8, 2, true);
     P(topD, 13, 24 + by, 12, 1);
     if (av.outfit === 0) { P('#5a3e22', 13, 23 + by, 12, 1); P('#c9a44a', 18, 23 + by, 2, 1); }
     if (av.outfit === 1) { box('#3a5a8a', 15, 20 + by, 8, 5); P('#3a5a8a', 15, 17 + by, 1, 3); P('#3a5a8a', 22, 17 + by, 1, 3); P('#e0b65a', 15, 20 + by, 1, 1); P('#e0b65a', 22, 20 + by, 1, 1); }
     if (av.outfit === 2) { P(shade(top, 1.2), 17, 18 + by, 4, 1); P('#f6eedc', 18, 17 + by, 2, 1); }
     // шия й голова
     P(sd, 18, 16 + by, 2, 1);
-    box(skin, 13, 7 + by, 12, 9);
-    P(sd, 13, 15 + by, 12, 1);
+    blob(skin, 13, 7 + by, 12, 9, 3);
     // обличчя
     var ey = 11 + by;
     if (pose.eyes === 'closed') { P('#2a1e14', 15, ey + 1, 2, 1); P('#2a1e14', 21, ey + 1, 2, 1); }
-    else if (pose.eyes === 'down') { P('#2a1e14', 15, ey + 1, 2, 1); P('#2a1e14', 21, ey + 1, 2, 1); P('#ffffff', 15, ey, 2, 1); P('#ffffff', 21, ey, 2, 1); }
-    else { P('#ffffff', 15, ey, 2, 2); P('#ffffff', 21, ey, 2, 2); P('#2a1e14', 16, ey, 1, 2); P('#2a1e14', 22, ey, 1, 2); }
+    else if (pose.eyes === 'down') { P('#2a1e14', 15, ey + 1, 2, 1); P('#2a1e14', 21, ey + 1, 2, 1); P(A.EYECOL[av.eyes || 0], 15, ey, 2, 1); P(A.EYECOL[av.eyes || 0], 21, ey, 2, 1); }
+    else { var ec = A.EYECOL[av.eyes || 0]; P(ec, 15, ey, 2, 2); P(ec, 21, ey, 2, 2); P('#1a1208', 16, ey + 1, 1, 1); P('#1a1208', 22, ey + 1, 1, 1); P('#ffffff', 15, ey, 1, 1); P('#ffffff', 21, ey, 1, 1); }
     P(shade(skin, 0.7), 18, ey + 3, 2, 1);
     if (av.sex === 'f') { P('#e8908a', 14, ey + 2, 1, 1); P('#e8908a', 23, ey + 2, 1, 1); }
     // руки
     function arm(side, mode) {
       var x = side === 'L' ? 11 : 25;
-      if (mode === 'up') { box(top, x, 11 + by, 2, 6); P(skin, x, 9 + by, 2, 2); }
+      if (mode === 'up') { blob(top, x, 11 + by, 2, 6, 1); blob(skin, x, 9 + by, 2, 2, 1); }
       else if (mode === 'wave1') { box(top, x, 12 + by, 2, 5); P(skin, x + (side === 'L' ? -1 : 1), 10 + by, 2, 2); }
       else if (mode === 'wave2') { box(top, x, 12 + by, 2, 5); P(skin, x, 10 + by, 2, 2); }
       else if (mode === 'front') { box(top, x, 17 + by, 2, 4); P(skin, side === 'L' ? 13 : 23, 21 + by, 2, 2); }
-      else { box(top, x, 17 + by, 2, 6); P(skin, x, 23 + by, 2, 2); }
+      else { blob(top, x, 17 + by, 2, 6, 1, true); blob(skin, x, 23 + by, 2, 2, 1); }
     }
     arm('L', pose.armL || 'down'); arm('R', pose.armR || 'down');
   }
