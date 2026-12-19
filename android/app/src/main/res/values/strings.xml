@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Мохомова</string>
+    <string name="title_activity_main">Мохомова</string>
+    <string name="package_name">ua.astrodwarf.mohomova</string>
+    <string name="custom_url_scheme">ua.astrodwarf.mohomova</string>
+    <string name="widget_desc">Стрік Мохомови: скільки днів поспіль ви вчитеся</string>
+</resources>

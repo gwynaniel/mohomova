@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мохомова</title>
+<meta name="claude:search" content="Мохомова — застосунок для вивчення мов у стилі Duolingo: румунська, ельфійська (синдарин Толкіна) і клінгонська. Уроки з аудіюванням, складанням речень, граматикою, письмом і вимовою, теорія як у підручнику, повторення помилок, а також голосовий ШІ-вчитель, що розмовляє й виправляє помилки. Оформлення в зеленому гоблінкор-стилі з піксельним шрифтом.">
+<link rel="stylesheet" href="fonts.css">
+<script src="native.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#16210e;--bg2:#1e2c14;--card:#283a1d;--line:#3e5a2a;--ink:#eef3dc;--mute:#a6b68b;--moss:#86ad52;--mossd:#4a6b2a;--lichen:#c3d98a;--cap:#d4573b;--capd:#8c3221;--gold:#ecd062;--px:'Press Start 2P',ui-monospace,monospace;--tx:'Pixelify Sans',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--tx);overflow-x:clip}
+h1,h2,h3{font-family:var(--px);font-weight:400;line-height:1.35;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{font:11px/1.4 var(--px);padding:14px 16px;min-height:46px;background:var(--moss);color:#132009;border:0;box-shadow:0 5px 0 var(--mossd);text-transform:none}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--mossd)}
+.btn:disabled{background:#3b4a30;color:#76866a;box-shadow:0 5px 0 #26331d;cursor:default}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 #121b0b;border:2px solid var(--line)}
+.btn.red{background:var(--cap);color:#fff3ea;box-shadow:0 5px 0 var(--capd)}
+.btn.gold{background:var(--gold);color:#2a2106;box-shadow:0 5px 0 #9c8423}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg2);border-bottom:4px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.logo{font:13px var(--px);color:var(--lichen);margin-right:auto;background:none;border:0;padding:6px 0}
+.stat{font:11px var(--px);display:flex;align-items:center;gap:6px;color:var(--gold)}
+.stat i{display:inline-block;width:12px;height:12px;background:currentColor;box-shadow:inset -3px -3px 0 rgba(0,0,0,.3)}
+.stat.fire{color:var(--cap)}
+</style>
+<style>
+.stat.acorn{color:#d9a35a}
+nav.nv{display:flex;gap:4px;overflow-x:auto;padding:0 16px 8px;max-width:860px;margin:0 auto;scrollbar-width:none}
+nav.nv button{flex:none;font:9px var(--px);padding:10px 10px;min-height:40px;background:none;border:2px solid transparent;color:var(--mute)}
+nav.nv button[aria-current=true]{color:var(--lichen);border-color:var(--line);background:var(--bg)}
+</style>
+<header><div class="wrap">
+  <button class="logo" id="logo">МОХОМОВА</button>
+  <span class="stat fire" title="Днів поспіль"><i></i><b id="streak">0</b></span>
+  <span class="stat acorn" title="Жолуді"><i></i><b id="acorns">0</b></span>
+  <span class="stat" title="Загальний рівень"><i></i>Рів. <b id="tl">5</b></span>
+</div>
+<nav class="nv" id="nav"><button data-v="home">Стежка</button><button data-v="speak">Спікінг</button><button data-v="quests">Квести</button><button data-v="hero">Герой</button><button data-v="shop">Крамниця</button></nav>
+</header>
+
+<style>
+main{padding-bottom:140px}
+.tabs{display:flex;gap:8px;margin:18px 0 0;flex-wrap:wrap}
+.tab{font:10px var(--px);padding:12px 12px;min-height:44px;border:2px solid var(--line);background:var(--bg2);color:var(--mute)}
+.tab[aria-pressed=true]{background:var(--lichen);color:#18240d;border-color:var(--lichen)}
+.hero{position:relative;margin-top:16px;border:4px solid var(--line);background:#0f170a;overflow:hidden}
+.hero canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.hero .over{position:absolute;inset:auto 0 0 0;padding:16px;background:linear-gradient(transparent,rgba(10,16,6,.92) 40%);display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.hero h1{font-size:clamp(16px,4vw,26px);color:var(--ink)}
+.hero p{margin:6px 0 0;color:var(--lichen);font-size:16px}
+.hero .over>div{margin-right:auto}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.path{display:grid;gap:4px;margin:26px 0 10px;position:relative}
+.node{display:flex;align-items:center;gap:14px;background:none;border:0;padding:6px;text-align:left}
+.node:nth-child(4n+2){margin-left:18%}.node:nth-child(4n+3){margin-left:34%}.node:nth-child(4n+4){margin-left:18%}
+.orb{flex:none;width:74px;height:70px;display:grid;place-items:center;font:16px var(--px);background:var(--moss);color:#132009;box-shadow:0 6px 0 var(--mossd),inset -6px -6px 0 rgba(0,0,0,.18);clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
+.node.done .orb{background:var(--gold);box-shadow:0 6px 0 #9c8423,inset -6px -6px 0 rgba(0,0,0,.15)}
+.node .t{font:11px/1.5 var(--px)}
+.node .s{font-size:15px;color:var(--mute)}
+.node .bar{display:block;height:8px;background:#0e1509;margin-top:6px;width:140px;border:2px solid var(--line)}
+.node .bar b{display:block;height:100%;background:var(--gold)}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:22px}
+.actions .btn{width:100%;text-align:left;padding:18px 16px}
+.actions small{display:block;font:15px var(--tx);margin-top:6px;opacity:.8}
+</style>
+<main id="app" class="wrap"></main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(5,9,3,.72);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{width:min(560px,100%);background:var(--bg2);border:4px solid var(--line);border-bottom:0;padding:22px 18px 28px;max-height:92vh;overflow:auto}
+.sheet h2{font-size:14px;color:var(--lichen)}
+.sheet .grid{display:grid;gap:14px;margin-top:18px}
+.sheet .grid .btn{width:100%;text-align:left}
+.x{float:right;background:none;border:2px solid var(--line);font:12px var(--px);width:44px;height:44px;color:var(--mute)}
+</style>
+<div class="sheet" id="sheet"><div class="box" id="sheetBox"></div></div>
+<div class="sheet" id="rw"><div class="box" id="rwBox" style="text-align:center"></div></div>
+
+<style>
+.card{background:var(--bg2);border:3px solid var(--line);padding:16px;margin-top:16px}
+.card h3{font-size:11px;color:var(--gold);margin:0 0 12px}
+.streak{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.flame{font:34px var(--px);color:var(--cap);display:flex;align-items:center;gap:10px}
+.flame canvas{width:44px;height:44px;image-rendering:pixelated}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.week span{display:grid;place-items:center;gap:4px;font-size:13px;color:var(--mute)}
+.week i{width:28px;height:28px;border:3px solid var(--line);display:block}
+.week .met i{background:var(--cap);border-color:var(--cap)}
+.week .frz i{background:#6fb3b8;border-color:#6fb3b8}
+.week .tod i{outline:2px solid var(--gold);outline-offset:2px}
+.goal{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.goal .prog{flex:1 1 100px;height:14px}
+.goal select{font:15px var(--tx);background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:6px;min-height:40px}
+.qrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:2px dashed var(--line)}
+.qrow:first-of-type{border-top:0}
+.qrow .prog{height:12px;margin-top:6px}
+.qrow small{color:var(--mute);font-size:14px}
+.npc{display:flex;gap:14px;align-items:center}
+.npc canvas{width:84px;height:84px;image-rendering:pixelated;border:3px solid var(--line);flex:none}
+.npc p{margin:0}
+.boss{display:flex;gap:12px;align-items:center;margin:14px 0}
+.boss canvas{width:96px;height:72px;image-rendering:pixelated;flex:none;border:3px solid var(--line);background:#0f170a}
+.hp{height:18px;background:#0e1509;border:3px solid var(--line)}.hp b{display:block;height:100%;background:var(--cap);transition:width .3s}
+.hearts{font:12px var(--px);color:var(--cap);margin-top:6px}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.sk{background:var(--bg);border:2px solid var(--line);padding:10px}
+.sk b{font:16px var(--px);display:block;margin:4px 0}
+.sk .prog{height:8px;border-width:2px}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.it{background:var(--bg);border:3px solid var(--line);padding:6px;text-align:center;font-size:13px;line-height:1.25;display:grid;gap:4px;justify-items:center}
+.it canvas{width:64px;height:64px;image-rendering:pixelated}
+.it[aria-pressed=true]{border-color:var(--gold)}
+.it.lock{opacity:.45}
+.av{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.av canvas{width:144px;height:144px;image-rendering:pixelated;border:4px solid var(--line)}
+.ach{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:8px 0;border-top:2px dashed var(--line);font-size:15px}
+.ach i{width:40px;height:40px;display:block;background:var(--line);clip-path:polygon(50% 0,100% 30%,100% 70%,50% 100%,0 70%,0 30%)}
+.ach.got i{background:var(--gold)}
+.ach small{color:var(--mute)}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.topic{text-align:left;background:var(--bg2);border:3px solid var(--line);padding:14px;min-height:96px;box-shadow:0 4px 0 #0c1308}
+.topic b{font:10px/1.5 var(--px);color:var(--lichen);display:block;margin-bottom:6px}
+.topic span{font-size:15px;color:var(--mute)}
+.topic.rp b{color:#ff9d84}
+.rw-item canvas{width:120px;height:120px;image-rendering:pixelated;border:3px solid var(--line);margin:14px auto;display:block}
+</style>
+
+<style>
+.ls-top{display:flex;align-items:center;gap:12px;margin:18px 0}
+.prog{flex:1;height:18px;background:#0e1509;border:3px solid var(--line)}
+.prog b{display:block;height:100%;background:var(--moss);transition:width .3s;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.ex h2{font-size:13px;color:var(--lichen);margin:8px 0 18px}
+.q{font-size:24px;margin:0 0 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.q .tl{color:var(--gold)}
+.spk{width:54px;height:54px;border:0;background:var(--cap);box-shadow:0 5px 0 var(--capd);display:inline-grid;place-items:center;flex:none}
+.spk.slow{width:44px;height:44px;background:var(--card);box-shadow:0 4px 0 #0e1509;border:2px solid var(--line)}
+.spk svg{width:24px;height:24px}
+.big-spk{display:flex;gap:14px;align-items:flex-end;margin:6px 0 22px}
+.big-spk .spk{width:86px;height:86px}.big-spk .spk svg{width:38px;height:38px}
+.opts{display:grid;gap:12px}
+.opt{border:3px solid var(--line);background:var(--bg2);padding:14px 16px;min-height:54px;text-align:left;font-size:19px;box-shadow:0 4px 0 #0c1308}
+.opt[aria-pressed=true]{border-color:var(--lichen);background:#33491f}
+.opt.good{border-color:var(--moss);background:#2e4a1a}.opt.bad{border-color:var(--cap);background:#4a2016}
+.opt:disabled{opacity:.45}
+.answer{min-height:64px;border-bottom:3px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:18px}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.tile{border:3px solid var(--line);background:var(--bg2);padding:9px 13px;font-size:19px;min-height:46px;box-shadow:0 4px 0 #0c1308}
+.tile.ghost{visibility:hidden}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inp{width:100%;font:20px var(--tx);background:#0e1509;color:var(--ink);border:3px solid var(--line);padding:14px;resize:vertical}
+.gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--gold);color:var(--gold);text-align:center;margin:0 4px}
+.sub{color:var(--mute);font-size:16px;margin:-8px 0 18px}
+.mic{width:96px;height:96px;border:0;background:var(--moss);box-shadow:0 6px 0 var(--mossd);display:grid;place-items:center}
+.mic svg{width:40px;height:40px}
+.mic.on{background:var(--cap);box-shadow:0 6px 0 var(--capd);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.heard{font-size:20px;min-height:32px;color:var(--lichen);margin:14px 0}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg2);border-top:4px solid var(--line);padding:14px 0 calc(14px + env(safe-area-inset-bottom))}
+.foot .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.foot .msg{margin-right:auto;font-size:17px;flex:1 1 260px}
+.foot .msg b{font:12px var(--px);display:block;margin-bottom:6px}
+.foot.ok{background:#253d14;border-color:var(--moss)}.foot.ok b{color:var(--lichen)}
+.foot.no{background:#3b1a12;border-color:var(--cap)}.foot.no b{color:#ff9d84}
+.foot .btn{min-width:150px}
+.done-card{text-align:center;padding:40px 0}
+.done-card h1{font-size:20px;color:var(--gold);margin:20px 0}
+.done-card .big{font:28px var(--px);color:var(--lichen)}
+</style>
+
+<style>
+.theory{background:var(--bg2);border:3px solid var(--line);padding:18px;margin:16px 0}
+.theory h3{font-size:11px;color:var(--gold);margin:0 0 10px}
+.theory p{margin:8px 0}
+.theory table{border-collapse:collapse;width:100%;margin:8px 0;font-size:17px}
+.theory td,.theory th{border:2px solid var(--line);padding:6px 8px;text-align:left}
+.theory th{color:var(--lichen);font-weight:600}
+.theory em{color:var(--gold);font-style:normal}
+.voc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;margin-top:10px}
+.voc button{display:flex;justify-content:space-between;gap:10px;border:2px solid var(--line);background:var(--bg);padding:10px 12px;text-align:left;min-height:46px}
+.voc .tl{color:var(--gold)}
+.voc .uk{color:var(--mute)}
+</style>
+
+<style>
+.chat{display:grid;gap:12px;margin:16px 0}
+.bub{padding:12px 14px;border:3px solid var(--line);max-width:88%}
+.bub.ai{background:var(--bg2);justify-self:start}
+.bub.me{background:#2f4520;justify-self:end;border-color:var(--mossd)}
+.bub .tl{font-size:20px}
+.bub .uk{color:var(--mute);font-size:15px;margin-top:6px}
+.bub .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mini{font:9px var(--px);background:var(--card);border:2px solid var(--line);padding:8px 10px;min-height:36px;color:var(--lichen)}
+.fix{margin-top:10px;border-left:4px solid var(--cap);padding-left:10px;font-size:16px}
+.fix s{color:#ff9d84}.fix ins{color:var(--lichen);text-decoration:none}
+.fix .why{color:var(--mute)}
+.tip{margin-top:8px;color:var(--gold);font-size:15px}
+.composer{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end;border-top:3px solid var(--line)}
+.composer .inp{flex:1;min-height:54px;max-height:160px;font-size:18px}.composer .btn{flex:none;padding:14px 10px;font-size:9px}
+.composer .mic{width:58px;height:58px;flex:none}.composer .mic svg{width:26px;height:26px}
+.cfg{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.cfg select{font:16px var(--tx);background:var(--bg2);color:var(--ink);border:2px solid var(--line);padding:10px;min-height:44px}
+.cfg label{font-size:16px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.cfg input[type=checkbox]{width:22px;height:22px;accent-color:var(--moss)}
+.score{font:26px var(--px);color:var(--gold)}
+.dots{display:inline-flex;gap:5px}.dots i{width:8px;height:8px;background:var(--lichen);animation:bl 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.2}}
+</style>
+
+<script>
+{
+/* ============================ COURSE DATA ============================ */
+const LANGS = {
+en:{name:'Англійська',self:'English',code:'EN',tts:'en',ss:'en-GB',loose:true,spoken:true,
+ blurb:'Курс рівня A1 за структурою сучасних підручників (як Headway чи English File): тематичні юніти, словник, граматика й комунікативні завдання.',
+ ai:'Сучасна англійська; будь послідовним у варіанті (британський або американський).',
+ units:[
+ {id:'en1',title:'Hello!',sub:'Знайомство · to be',
+  vocab:[['hello','привіт'],['good morning','доброго ранку'],['goodbye','до побачення'],['thank you','дякую'],['please','будь ласка'],['yes','так'],['no','ні'],['student','студент'],['friend','друг'],['name','ім\u2019я']],
+  sents:[['Hi, my name is Anna.','Привіт, мене звати Анна.'],['I am a student.','Я студент.'],['How are you?','Як справи?'],['I am fine, thank you.','У мене все добре, дякую.'],['Where are you from?','Звідки ти?'],['We are from Ukraine.','Ми з України.'],['She is my friend.','Вона моя подруга.']],
+  gram:[{q:'I ___ a student.',a:'am',o:['am','is','are'],uk:'Я студент.'},{q:'You ___ my friend.',a:'are',o:['are','am','is'],uk:'Ти мій друг.'},{q:'He ___ from Lviv.',a:'is',o:['is','are','am'],uk:'Він зі Львова.'},{q:'We ___ students.',a:'are',o:['are','is','am'],uk:'Ми студенти.'},{q:'___ she a teacher?',a:'Is',o:['Is','Are','Am'],uk:'Вона вчителька?'},{q:'They ___ at home.',a:'are',o:['are','is','am'],uk:'Вони вдома.'},{q:'She is ___ engineer.',a:'an',o:['an','a'],uk:'Вона інженерка.'}],
+  why:'to be: I am, you are, he/she/it is, we/you/they are. У питанні дієслово йде першим: Is she...? Перед професією — a/an: an перед голосним звуком.',
+  theory:`<h3>Дієслово to be</h3><table><tr><th>особа</th><th>форма</th><th>скорочено</th></tr><tr><td>I</td><td>am</td><td>I\u2019m</td></tr><tr><td>you / we / they</td><td>are</td><td>you\u2019re, we\u2019re</td></tr><tr><td>he / she / it</td><td>is</td><td>she\u2019s, it\u2019s</td></tr></table>
+  <h3>Питання і заперечення</h3><p><em>Are you a student?</em> — <em>Yes, I am. / No, I\u2019m not.</em> Заперечення: <em>She isn\u2019t at home.</em></p>
+  <h3>Артиклі з професіями</h3><p><em>a</em> teacher, <em>a</em> student, але <em>an</em> engineer, <em>an</em> actor (перед голосним звуком).</p>`,
+  write:'Представтеся англійською: ім\u2019я, звідки ви, ким працюєте чи навчаєтесь (3–4 речення).'},
+ {id:'en2',title:'My family',sub:'Сім\u2019я · have got · присвійні',
+  vocab:[['mother','мама'],['father','тато'],['brother','брат'],['sister','сестра'],['son','син'],['daughter','донька'],['grandmother','бабуся'],['grandfather','дідусь'],['dog','собака'],['cat','кіт']],
+  sents:[['I have got a brother and a sister.','У мене є брат і сестра.'],['My mother is a teacher.','Моя мама вчителька.'],['Has she got a cat?','У неї є кіт?'],['His name is Tom.','Його звати Том.'],['Our house is big.','Наш дім великий.'],['They have got two children.','У них двоє дітей.']],
+  gram:[{q:'I ___ got a sister.',a:'have',o:['have','has','am'],uk:'У мене є сестра.'},{q:'She ___ got a dog.',a:'has',o:['has','have','is'],uk:'У неї є собака.'},{q:'___ you got a brother?',a:'Have',o:['Have','Has','Do'],uk:'У тебе є брат?'},{q:'This is ___ mother. (моя)',a:'my',o:['my','me','I']},{q:'___ name is Ben. (його)',a:'His',o:['His','He','Her']},{q:'___ name is Kate. (її)',a:'Her',o:['Her','She','His']},{q:'This is ___ house. (наш)',a:'our',o:['our','we','us']}],
+  why:'have got — для I/you/we/they, has got — для he/she/it. Присвійні: my, your, his, her, its, our, their.',
+  theory:`<h3>Have got — мати</h3><table><tr><td>I / you / we / they</td><td>have got</td><td>I\u2019ve got a cat.</td></tr><tr><td>he / she / it</td><td>has got</td><td>She\u2019s got a dog.</td></tr></table><p>Питання: <em>Have you got...? Has he got...?</em></p>
+  <h3>Присвійні займенники</h3><table><tr><td>I → my</td><td>we → our</td></tr><tr><td>you → your</td><td>they → their</td></tr><tr><td>he → his, she → her</td><td>it → its</td></tr></table>
+  <h3>Присвійний відмінок</h3><p><em>Anna\u2019s brother</em> — брат Анни.</p>`,
+  write:'Опишіть свою сім\u2019ю англійською (4–5 речень).'},
+ {id:'en3',title:'At the café',sub:'У кафе · would like · a/an/some',
+  vocab:[['coffee','кава'],['tea','чай'],['water','вода'],['bread','хліб'],['cheese','сир'],['apple','яблуко'],['soup','суп'],['juice','сік'],['milk','молоко'],['the bill','рахунок']],
+  sents:[['I would like a coffee, please.','Я хотів би каву, будь ласка.'],['Can I have the bill, please?','Можна рахунок, будь ласка?'],['I like green tea.','Мені подобається зелений чай.'],['How much is the soup?','Скільки коштує суп?'],['I do not drink milk.','Я не п\u2019ю молоко.'],['We would like some water.','Ми хотіли б води.']],
+  gram:[{q:'I\u2019d like ___ apple.',a:'an',o:['an','a','some']},{q:'Can I have ___ water?',a:'some',o:['some','a','an']},{q:'She ___ tea.',a:'likes',o:['likes','like','liking'],uk:'Їй подобається чай.'},{q:'I ___ like milk.',a:'don\u2019t',o:['don\u2019t','doesn\u2019t','not'],uk:'Я не люблю молоко.'},{q:'___ you like cheese?',a:'Do',o:['Do','Does','Are']},{q:'He ___ drink coffee.',a:'doesn\u2019t',o:['doesn\u2019t','don\u2019t','isn\u2019t'],uk:'Він не п\u2019є каву.'}],
+  why:'a — перед приголосним звуком, an — перед голосним, some — з незлічуваними (water, bread). Present Simple: he/she/it + -s; заперечення don\u2019t / doesn\u2019t.',
+  theory:`<h3>Ввічливе замовлення</h3><p><em>I\u2019d like</em> (= I would like) a tea, please. <em>Can I have</em> the bill, please?</p>
+  <h3>a / an / some</h3><p><em>a</em> sandwich, <em>an</em> apple, <em>some</em> water, <em>some</em> bread.</p>
+  <h3>Present Simple</h3><table><tr><td>I / you / we / they like</td><td>I don\u2019t like</td><td>Do you like...?</td></tr><tr><td>he / she / it likes</td><td>she doesn\u2019t like</td><td>Does she like...?</td></tr></table>`,
+  write:'Напишіть англійською діалог у кафе: ви замовляєте їжу й напій та просите рахунок (4–6 реплік).'},
+ {id:'en4',title:'In town',sub:'Місто · числа · напрямки',
+  vocab:[['one','один'],['two','два'],['three','три'],['four','чотири'],['five','п\u2019ять'],['six','шість'],['seven','сім'],['eight','вісім'],['nine','дев\u2019ять'],['ten','десять'],['station','вокзал'],['museum','музей'],['turn left','поверніть ліворуч'],['turn right','поверніть праворуч'],['go straight on','йдіть прямо']],
+  sents:[['Where is the station?','Де вокзал?'],['Go straight on.','Йдіть прямо.'],['The museum is on the left.','Музей ліворуч.'],['The ticket costs ten pounds.','Квиток коштує десять фунтів.'],['What time is it?','Котра година?'],['It is three o\u2019clock.','Зараз третя година.']],
+  gram:[{q:'2 + 3 = ___',a:'five',o:['five','six','four']},{q:'10 − 3 = ___',a:'seven',o:['seven','eight','six']},{q:'The bank is ___ the left.',a:'on',o:['on','in','at']},{q:'___ left at the corner.',a:'Turn',o:['Turn','Go','Take'],uk:'Поверніть ліворуч на розі.'},{q:'There ___ a park near here.',a:'is',o:['is','are','be'],uk:'Тут поблизу є парк.'},{q:'There ___ two banks.',a:'are',o:['are','is','am'],uk:'Тут два банки.'}],
+  why:'There is + однина, there are + множина. Напрямки: turn left/right, go straight on, on the left/right.',
+  theory:`<h3>Числа 1–10</h3><p>one, two, three, four, five, six, seven, eight, nine, ten.</p>
+  <h3>Як пройти</h3><p><em>Excuse me, where is the station?</em> — <em>Go straight on, then turn left. It\u2019s on the right.</em></p>
+  <h3>There is / there are</h3><p><em>There is</em> a museum. <em>There are</em> two cafés.</p>
+  <h3>Час</h3><p><em>What time is it?</em> — <em>It\u2019s three o\u2019clock.</em></p>`,
+  write:'Поясніть англійською туристу, як дійти від вокзалу до музею (3–4 речення).'}
+ ]},
+ro:{name:'Румунська',self:'Limba română',code:'RO',tts:'ro',ss:'ro-RO',loose:true,spoken:true,
+ blurb:'Мова латинського кореня з діакритикою ă â î ș ț. Курс рівня A1 за структурою сучасних підручників (тематичні юніти, словник, граматика, комунікативні завдання).',
+ ai:'Стандартна сучасна румунська з повною діакритикою (ș, ț, ă, â, î).',
+ units:[
+ {id:'ro1',title:'Salut!',sub:'Знайомство · дієслово a fi',
+  vocab:[['bună ziua','добрий день'],['salut','привіт'],['la revedere','до побачення'],['mulțumesc','дякую'],['te rog','будь ласка'],['da','так'],['nu','ні'],['bine','добре'],['student','студент'],['prieten','друг']],
+  sents:[['Bună ziua, mă numesc Ana.','Добрий день, мене звати Ана.'],['Eu sunt student.','Я студент.'],['Ce mai faci?','Як справи?'],['Bine, mulțumesc.','Добре, дякую.'],['Cum te numești?','Як тебе звати?'],['El este prietenul meu.','Він мій друг.'],['Noi suntem din Ucraina.','Ми з України.']],
+  gram:[{q:'Eu ___ student.',a:'sunt',o:['sunt','ești','este'],uk:'Я студент.'},{q:'Tu ___ din Kiev?',a:'ești',o:['ești','sunt','suntem'],uk:'Ти з Києва?'},{q:'Ea ___ profesoară.',a:'este',o:['este','ești','sunteți'],uk:'Вона вчителька.'},{q:'Noi ___ prieteni.',a:'suntem',o:['suntem','sunteți','sunt'],uk:'Ми друзі.'},{q:'Voi ___ studenți?',a:'sunteți',o:['sunteți','suntem','este'],uk:'Ви студенти?'},{q:'Ei ___ acasă.',a:'sunt',o:['sunt','este','ești'],uk:'Вони вдома.'}],
+  why:'a fi (бути): eu sunt, tu ești, el/ea este, noi suntem, voi sunteți, ei/ele sunt.',
+  theory:`<h3>Вимова</h3><p><em>ă</em> — як ненаголошене «е» в англ. about; <em>â / î</em> — звук між «и» та «ы»; <em>ș</em> = ш, <em>ț</em> = ц. <em>ce, ci</em> = че, чі; <em>che, chi</em> = ке, кі; <em>ge, gi</em> = дже, джі.</p>
+  <h3>Дієслово a fi — бути</h3><table><tr><th>особа</th><th>форма</th><th>приклад</th></tr><tr><td>eu</td><td>sunt</td><td>Eu sunt Ana.</td></tr><tr><td>tu</td><td>ești</td><td>Tu ești student.</td></tr><tr><td>el / ea</td><td>este (e)</td><td>Ea este acasă.</td></tr><tr><td>noi</td><td>suntem</td><td>Noi suntem prieteni.</td></tr><tr><td>voi</td><td>sunteți</td><td>Voi sunteți aici.</td></tr><tr><td>ei / ele</td><td>sunt</td><td>Ei sunt din Iași.</td></tr></table>
+  <h3>Ти чи Ви</h3><p><em>tu</em> — з друзями; <em>dumneavoastră</em> + форма 2-ї особи множини — ввічливо: <em>Cum vă numiți?</em> — Як Вас звати?</p>`,
+  write:'Представтеся румунською: як вас звати, звідки ви, ким ви є (3–4 речення).'},
+ {id:'ro2',title:'Familia',sub:'Сім\u2019я · a avea · артиклі',
+  vocab:[['mama','мама'],['tata','тато'],['frate','брат'],['soră','сестра'],['copil','дитина'],['bunica','бабуся'],['bunicul','дідусь'],['casă','дім'],['câine','собака'],['pisică','кішка']],
+  sents:[['Am un frate și o soră.','У мене є брат і сестра.'],['Mama mea este profesoară.','Моя мама вчителька.'],['Tata are o mașină.','Тато має машину.'],['Noi avem un câine.','У нас є собака.'],['Bunica mea locuiește la Cluj.','Моя бабуся живе в Клужі.'],['Ai o pisică?','У тебе є кішка?']],
+  gram:[{q:'Eu ___ o soră.',a:'am',o:['am','ai','are'],uk:'У мене є сестра.'},{q:'Tu ___ un câine?',a:'ai',o:['ai','am','au'],uk:'У тебе є собака?'},{q:'El ___ doi copii.',a:'are',o:['are','avem','ai'],uk:'У нього двоє дітей.'},{q:'Noi ___ o casă mare.',a:'avem',o:['avem','aveți','au'],uk:'У нас великий дім.'},{q:'Ei ___ o pisică.',a:'au',o:['au','are','am'],uk:'У них є кішка.'},{q:'___ soră (одна сестра)',a:'o',o:['o','un'],uk:'сестра — жіночий рід'},{q:'___ câine (один собака)',a:'un',o:['un','o'],uk:'собака — чоловічий рід'},{q:'băiat → ___ (цей хлопець)',a:'băiatul',o:['băiatul','băiata','băiatele'],uk:'хлопець — означений артикль'},{q:'frate → ___ (цей брат)',a:'fratele',o:['fratele','fratul','frata'],uk:'брат — означений артикль'}],
+  why:'a avea: am, ai, are, avem, aveți, au. Неозначений артикль: un (ч. р.), o (ж. р.). Означений приєднується в кінці: băiat → băiatul, frate → fratele, fată → fata.',
+  theory:`<h3>Рід і неозначений артикль</h3><p><em>un</em> frate, <em>un</em> câine — чоловічий; <em>o</em> soră, <em>o</em> pisică — жіночий.</p>
+  <h3>Означений артикль — у кінці слова</h3><table><tr><th>без артикля</th><th>з артиклем</th></tr><tr><td>băiat</td><td>băiat<em>ul</em></td></tr><tr><td>frate</td><td>frate<em>le</em></td></tr><tr><td>casă</td><td>cas<em>a</em></td></tr><tr><td>pisică</td><td>pisic<em>a</em></td></tr></table>
+  <h3>A avea — мати</h3><table><tr><td>eu am</td><td>noi avem</td></tr><tr><td>tu ai</td><td>voi aveți</td></tr><tr><td>el/ea are</td><td>ei/ele au</td></tr></table>
+  <h3>Мій / моя</h3><p>Присвійний займенник іде після іменника з артиклем: <em>prietenul meu</em>, <em>mama mea</em>.</p>`,
+  write:'Опишіть свою сім\u2019ю румунською (4–5 речень).'},
+ {id:'ro3',title:'La cafenea',sub:'У кафе · a vrea · множина',
+  vocab:[['cafea','кава'],['apă','вода'],['ceai','чай'],['pâine','хліб'],['brânză','сир'],['măr','яблуко'],['supă','суп'],['vin','вино'],['lapte','молоко'],['nota','рахунок']],
+  sents:[['Vreau o cafea, vă rog.','Я хочу каву, будь ласка.'],['Îmi place ceaiul verde.','Мені подобається зелений чай.'],['Cât costă pâinea?','Скільки коштує хліб?'],['Nu beau vin.','Я не п\u2019ю вино.'],['Nota, vă rog!','Рахунок, будь ласка!'],['Mâncăm supă și pâine.','Ми їмо суп і хліб.']],
+  gram:[{q:'Eu ___ un ceai.',a:'vreau',o:['vreau','vrei','vor'],uk:'Я хочу чай.'},{q:'Tu ___ apă?',a:'vrei',o:['vrei','vreau','vrea'],uk:'Ти хочеш води?'},{q:'Ea ___ o supă.',a:'vrea',o:['vrea','vrem','vreți'],uk:'Вона хоче суп.'},{q:'Noi ___ cafea.',a:'vrem',o:['vrem','vor','vreau'],uk:'Ми хочемо кави.'},{q:'Ei ___ pâine.',a:'vor',o:['vor','vrea','vrem'],uk:'Вони хочуть хліба.'},{q:'un măr → două ___',a:'mere',o:['mere','măruri','mări'],uk:'два яблука'},{q:'o cafea → două ___',a:'cafele',o:['cafele','cafeli','cafeauri'],uk:'дві кави'},{q:'Îmi ___ merele.',a:'plac',o:['plac','place','plăcem'],uk:'Мені подобаються яблука.'}],
+  why:'a vrea: vreau, vrei, vrea, vrem, vreți, vor. Îmi place + однина, îmi plac + множина. Множина часто змінює корінь: măr → mere, carte → cărți.',
+  theory:`<h3>A vrea — хотіти</h3><table><tr><td>eu vreau</td><td>noi vrem</td></tr><tr><td>tu vrei</td><td>voi vreți</td></tr><tr><td>el/ea vrea</td><td>ei/ele vor</td></tr></table>
+  <h3>Подобатися</h3><p><em>Îmi place</em> ceaiul (одне) · <em>Îmi plac</em> merele (багато). Буквально «мені подобається».</p>
+  <h3>Множина</h3><p>Чоловічий рід: -i (student → studenți). Жіночий: -e / -i (casă → case, carte → cărți, cafea → cafele). Середній: -e / -uri (măr → mere, ceai → ceaiuri).</p>
+  <h3>Ввічливо</h3><p><em>vă rog</em> — будь ласка (до Вас), <em>te rog</em> — до друга.</p>`,
+  write:'Напишіть румунською діалог в кафе: ви замовляєте їжу й напій та просите рахунок (4–6 реплік).'},
+ {id:'ro4',title:'În oraș',sub:'Місто · числа · a merge',
+  vocab:[['unu','один'],['doi','два'],['trei','три'],['patru','чотири'],['cinci','п\u2019ять'],['șase','шість'],['șapte','сім'],['opt','вісім'],['nouă','дев\u2019ять'],['zece','десять'],['gara','вокзал'],['la stânga','ліворуч'],['la dreapta','праворуч'],['drept înainte','прямо']],
+  sents:[['Unde este gara?','Де вокзал?'],['Mergeți drept înainte.','Йдіть прямо.'],['Muzeul este la stânga.','Музей ліворуч.'],['Biletul costă zece lei.','Квиток коштує десять леїв.'],['Cât e ceasul?','Котра година?'],['Este ora trei.','Зараз третя година.']],
+  gram:[{q:'Eu ___ la gară.',a:'merg',o:['merg','mergi','mergem'],uk:'Я йду на вокзал.'},{q:'Unde ___ tu?',a:'mergi',o:['mergi','merge','merg'],uk:'Куди ти йдеш?'},{q:'Noi ___ la muzeu.',a:'mergem',o:['mergem','mergeți','merg'],uk:'Ми йдемо в музей.'},{q:'Ea ___ acasă.',a:'merge',o:['merge','mergi','mergem'],uk:'Вона йде додому.'},{q:'2 + 3 = ___',a:'cinci',o:['cinci','șase','patru'],uk:'числа'},{q:'10 − 3 = ___',a:'șapte',o:['șapte','opt','șase'],uk:'числа'},{q:'___ bilete (два квитки)',a:'două',o:['două','doi'],uk:'bilet — середній рід, у множині як жіночий'}],
+  why:'a merge: merg, mergi, merge, mergem, mergeți, merg. Doi — з чоловічим родом, două — з жіночим і середнім.',
+  theory:`<h3>Числа 1–10</h3><p>unu, doi (две: <em>două</em>), trei, patru, cinci, șase, șapte, opt, nouă, zece.</p>
+  <h3>A merge — іти</h3><table><tr><td>eu merg</td><td>noi mergem</td></tr><tr><td>tu mergi</td><td>voi mergeți</td></tr><tr><td>el/ea merge</td><td>ei/ele merg</td></tr></table>
+  <h3>Напрямки</h3><p><em>la stânga</em> — ліворуч, <em>la dreapta</em> — праворуч, <em>drept înainte</em> — прямо. <em>Unde este...?</em> — Де...?</p>
+  <h3>Час</h3><p><em>Cât e ceasul?</em> — <em>Este ora trei.</em> (ora + число)</p>`,
+  write:'Поясніть румунською туристу, як дійти від вокзалу до музею (3–4 речення).'}
+ ]},
+sj:{name:'Ельфійська (синдарин)',self:'Edhellen',code:'SI',tts:'en',ss:'en-GB',loose:true,spoken:true,approx:true,
+ blurb:'Синдарин — мова сірих ельфів Толкіна (саме нею говорять у «Володарі перснів»). Курс базується на неосиндарині — реконструкції за записами Толкіна; частину граматики відновлено дослідниками.',
+ ai:'Неосиндарин (реконструкція за Толкіном, як у словниках Eldamo/Hiswelókë). Не змішуй з квенья. Якщо слова немає в корпусі — чесно скажи і запропонуй описовий варіант.',
+ units:[
+ {id:'sj1',title:'Mae govannen',sub:'Привітання · займенники',
+  vocab:[['mae govannen','раді зустрічі'],['suilad','вітаю'],['navaer','прощавай'],['hannon le','дякую тобі'],['mellon','друг'],['edhel','ельф'],['adan','людина'],['im','я'],['le','ти (ввічливо)'],['eneth','ім\u2019я']],
+  sents:[['Mae govannen, mellon!','Раді зустрічі, друже!'],['Im Legolas.','Я Леголас.'],['Man eneth lîn?','Як твоє ім\u2019я?'],['Eneth nín Arwen.','Моє ім\u2019я Арвен.'],['Le suilon!','Вітаю тебе!'],['Hannon le.','Дякую тобі.'],['Pedo mellon a minno.','Скажи друг і заходь.']],
+  gram:[{q:'Eneth ___ Elrond. (моє)',a:'nín',o:['nín','lîn','dín']},{q:'Man eneth ___? (твоє)',a:'lîn',o:['lîn','nín','dín']},{q:'___ suilon! (тебе)',a:'Le',o:['Le','Im','Mae']},{q:'___ Aragorn. (я)',a:'Im',o:['Im','Le','Mae']},{q:'Mae ___, mellon!',a:'govannen',o:['govannen','suilad','navaer']}],
+  why:'Займенники: im — я, le — ти (ввічливо), gi — ти (дружньо). Присвійні стоять після іменника: eneth nín — моє ім\u2019я, eneth lîn — твоє ім\u2019я. Дієслова «бути» в теперішньому часі зазвичай немає: Im Legolas = Я (є) Леголас.',
+  theory:`<h3>Вимова</h3><p><em>c</em> — завжди «к»; <em>ch</em> — «х»; <em>dh</em> — як англ. th у «this»; <em>th</em> — як у «thin»; <em>y</em> — як «ю» в «тюль» (нім. ü); <em>â, ê, î, ô, û</em> та <em>á, é, í</em> — довгі голосні. Наголос зазвичай на передостанньому складі.</p>
+  <h3>Займенники</h3><table><tr><th></th><th>особовий</th><th>присвійний</th></tr><tr><td>я</td><td>im</td><td>nín</td></tr><tr><td>ти (ввічл.)</td><td>le</td><td>lîn</td></tr><tr><td>він/вона</td><td>—</td><td>dín</td></tr></table>
+  <h3>Без «бути»</h3><p><em>Im Legolas.</em> — Я Леголас. <em>Eneth nín Arwen.</em> — Моє ім\u2019я Арвен.</p>
+  <h3>Канонічна фраза</h3><p><em>Pedo mellon a minno</em> — напис на брамі Морії: «Скажи \u201cдруг\u201d і заходь».</p>`,
+  write:'Привітайтеся й представтеся синдарином (2–3 короткі речення).'},
+ {id:'sj2',title:'Ennorath',sub:'Природа · множина зміною голосних',
+  vocab:[['anor','сонце'],['ithil','місяць'],['elen','зірка'],['galadh','дерево'],['nen','вода'],['naur','вогонь'],['dôr','земля'],['amon','пагорб'],['orod','гора'],['lass','листок'],['aear','море'],['calen','зелений']],
+  sents:[['Ithil a Anor.','Місяць і Сонце.'],['Edhil a Edain.','Ельфи і люди.'],['Elin a Ithil.','Зірки і Місяць.'],['Mellyn nín.','Мої друзі.'],['A Elbereth Gilthoniel!','О Елберет, Запалювачко Зірок!'],['Ennyn Durin aran Moria.','Брама Дуріна, володаря Морії.']],
+  gram:[{q:'edhel → ___ (ельфи)',a:'edhil',o:['edhil','edhels','edhelin']},{q:'adan → ___ (люди)',a:'edain',o:['edain','adans','adanin']},{q:'elen → ___ (зірки)',a:'elin',o:['elin','elens','olen']},{q:'galadh → ___ (дерева)',a:'gelaidh',o:['gelaidh','galadhs','galadhin']},{q:'mellon → ___ (друзі)',a:'mellyn',o:['mellyn','mellons','mallon']},{q:'amon → ___ (пагорби)',a:'emyn',o:['emyn','amons','amonin']},{q:'orod → ___ (гори)',a:'ered',o:['ered','orods','orodin']}],
+  why:'Множина утворюється зміною голосних («і-умлаут»): a → e (у кінці слова a → ai), o → y (у кінці) або e, e → i. adan → edain, mellon → mellyn, orod → ered.',
+  theory:`<h3>Множина — зміна голосних</h3><table><tr><th>однина</th><th>множина</th><th>що змінилось</th></tr><tr><td>adan</td><td>edain</td><td>a → e, a → ai</td></tr><tr><td>galadh</td><td>gelaidh</td><td>a → e, a → ai</td></tr><tr><td>mellon</td><td>mellyn</td><td>o → y</td></tr><tr><td>amon</td><td>emyn</td><td>a → e, o → y</td></tr><tr><td>orod</td><td>ered</td><td>o → e</td></tr><tr><td>elen</td><td>elin</td><td>e → i</td></tr><tr><td>edhel</td><td>edhil</td><td>e → i</td></tr></table>
+  <h3>Сполучник</h3><p><em>a</em> — «і» (перед голосним часто <em>ah</em>). Топоніми з книги: <em>Emyn Muil</em>, <em>Ered Nimrais</em> — це саме множина.</p>`,
+  write:'Напишіть синдарином 3 словосполучення про природу (небо, дерева, гори) з однаковими й множинними формами.'},
+ {id:'sj3',title:'I \u2019aladh',sub:'Артикль · м\u2019яка мутація',
+  vocab:[['i','артикль (однина)'],['in','артикль (множина)'],['aran','король'],['annon','брама'],['cam','рука'],['tol','острів'],['bâr','дім'],['gwath','тінь'],['lam','мова, язик'],['beth','слово']],
+  sents:[['Lasto beth lammen.','Слухай слово мого язика.'],['I vâr nín.','Мій дім.'],['I aran a i \u2019aladh.','Король і дерево.'],['In edhil a in edain.','Ельфи і люди.'],['I vellon nín.','Мій друг.']],
+  gram:[{q:'galadh → i ___',a:'\u2019aladh',o:['\u2019aladh','galadh','valadh']},{q:'mellon → i ___',a:'vellon',o:['vellon','mellon','bellon']},{q:'cam → i ___',a:'gam',o:['gam','cam','cham']},{q:'tol → i ___',a:'dol',o:['dol','tol','thol']},{q:'bâr → i ___',a:'vâr',o:['vâr','bâr','mâr']},{q:'aran → i ___',a:'aran',o:['aran','varan','daran']},{q:'edhil → ___ edhil (ельфи)',a:'in',o:['in','i','a']}],
+  why:'Після артикля i перший приголосний «пом\u2019якшується»: b→v, c→g, d→dh, g→\u2019 (зникає), m→v, p→b, t→d. Голосні не змінюються. Множинний артикль — in.',
+  theory:`<h3>Артикль</h3><p><em>i</em> — для однини, <em>in</em> — для множини. Неозначеного артикля немає.</p>
+  <h3>М\u2019яка мутація після i</h3><table><tr><th>звук</th><th>стає</th><th>приклад</th></tr><tr><td>b</td><td>v</td><td>bâr → i vâr</td></tr><tr><td>c</td><td>g</td><td>cam → i gam</td></tr><tr><td>d</td><td>dh</td><td>dôr → i dhôr</td></tr><tr><td>g</td><td>\u2019 (зникає)</td><td>galadh → i \u2019aladh</td></tr><tr><td>m</td><td>v</td><td>mellon → i vellon</td></tr><tr><td>p</td><td>b</td><td>pêl → i bêl</td></tr><tr><td>t</td><td>d</td><td>tol → i dol</td></tr></table>
+  <p>Апостроф показує, що звук g зник. Слова на голосний не змінюються: <em>i aran</em>.</p>`,
+  write:'Напишіть 4 словосполучення з артиклем i, правильно застосувавши м\u2019яку мутацію.'},
+ {id:'sj4',title:'Pedin edhellen',sub:'Дієслова · накази · числа',
+  vocab:[['pedo','говори!'],['lasto','слухай!'],['tolo','йди сюди!'],['daro','стій!'],['noro','біжи!'],['minno','заходь!'],['edhellen','ельфійська (мова)'],['min','один'],['tâd','два'],['neled','три'],['canad','чотири'],['leben','п\u2019ять']],
+  sents:[['Pedin edhellen.','Я розмовляю ельфійською.'],['Pedig edhellen?','Ти розмовляєш ельфійською?'],['Noro lim!','Біжи швидко!'],['Lasto beth nín.','Слухай моє слово.'],['Daro, edhel!','Стій, ельфе!'],['Tolo dan nan galad.','Повертайся до світла.']],
+  gram:[{q:'Ped___ edhellen. (я)',a:'in',o:['in','ig','im']},{q:'Ped___ edhellen? (ти)',a:'ig',o:['ig','in','ir']},{q:'Ped___ edhellen. (ми)',a:'im',o:['im','in','ig']},{q:'Ped___ edhellen. (вони)',a:'ir',o:['ir','im','in']},{q:'min + tâd = ___',a:'neled',o:['neled','canad','leben']},{q:'tâd + tâd = ___',a:'canad',o:['canad','neled','leben']},{q:'Стій! → ___',a:'Daro',o:['Daro','Noro','Tolo']}],
+  why:'Теперішній час: pedin (я), pedig (ти), pêd (він/вона), pedim (ми), pedir (вони). Наказ закінчується на -o: pedo, lasto, daro.',
+  theory:`<h3>Наказовий спосіб</h3><p>Закінчення <em>-o</em>: <em>daro!</em> (стій — так кричить Галдір), <em>noro lim!</em> (біжи швидко — до коня Асфалота).</p>
+  <h3>Теперішній час (ped- «говорити»)</h3><table><tr><td>pedin — я говорю</td><td>pedim — ми говоримо</td></tr><tr><td>pedig — ти говориш</td><td>pedir — вони говорять</td></tr><tr><td colspan="2">pêd — він/вона говорить</td></tr></table>
+  <h3>Числа 1–10</h3><p>min, tâd, neled, canad, leben, eneg, odog, toloth, neder, pae.</p>`,
+  write:'Напишіть синдарином 3 накази (стій, слухай, заходь) і одне речення про те, якою мовою ви говорите.'}
+ ]},
+tlh:{name:'Клінгонська',self:'tlhIngan Hol',code:'KL',tts:'en',ss:'en-US',loose:false,spoken:true,approx:true,
+ blurb:'Мова, створена лінгвістом Марком Окрандом для «Зоряного шляху». Регістр літер важливий (q ≠ Q), апостроф — окремий звук. Порядок слів — Об\u2019єкт · Дієслово · Підмет.',
+ ai:'Канонічна клінгонська за The Klingon Dictionary Марка Окранда. Точно зберігай регістр літер і апострофи (q ≠ Q, H ≠ h).',
+ units:[
+ {id:'tlh1',title:'nuqneH!',sub:'Привітання · «я є» без дієслова',
+  vocab:[['nuqneH','привіт (букв. «чого хочеш?»)'],["Qapla'",'успіху!'],["HIja'",'так'],["ghobe'",'ні'],["majQa'",'молодець'],['jIyaj','я розумію'],["jIyajbe'",'я не розумію'],['tlhIngan','клінгон'],['Hol','мова'],['jup','друг'],["SuvwI'",'воїн'],['jIH','я']],
+  sents:[['nuqneH!','Привіт!'],["tlhIngan Hol Dajatlh'a'?",'Ти розмовляєш клінгонською?'],["HIja', tlhIngan Hol vIjatlh.",'Так, я розмовляю клінгонською.'],["jIyajbe'.",'Я не розумію.'],["Qapla', jup!",'Успіху, друже!'],['tlhIngan jIH.','Я клінгон.'],["SuvwI' SoH.",'Ти воїн.']],
+  gram:[{q:"bIyaj___? (Ти розумієш?)",a:"'a'",o:["'a'","be'","pu'"]},{q:'jIyaj___ (Я не розумію)',a:"be'",o:["be'","'a'","Qo'"]},{q:'tlhIngan ___. (Я клінгон)',a:'jIH',o:['jIH','SoH','ghaH']},{q:"SuvwI' ___. (Ти воїн)",a:'SoH',o:['SoH','jIH','maH']},{q:'jup ___. (Він друг)',a:'ghaH',o:['ghaH','SoH','jIH']},{q:'Ні → ___',a:"ghobe'",o:["ghobe'","HIja'","maj"]}],
+  why:"Займенник замість «бути»: tlhIngan jIH — я клінгон. -'a' робить питання, -be' — заперечення. jIH я, SoH ти, ghaH він/вона, maH ми.",
+  theory:`<h3>Алфавіт і вимова</h3><p>Регістр — частина літери: <em>q</em> — глибоке «к» у горлі, <em>Q</em> — «кх» з хрипом, <em>H</em> — «х», <em>gh</em> — гортанне «ґ», <em>tlh</em> — «тл» з шипінням, <em>D</em> — тверде «д» (кінчик язика загнути), <em>S</em> — між «с» і «ш», <em>I</em> — коротке «і», <em>\u2019</em> — горловий зупин (як пауза в «не-а»).</p>
+  <h3>«Я є...» без дієслова</h3><table><tr><td>jIH — я</td><td>maH — ми</td></tr><tr><td>SoH — ти</td><td>tlhIH — ви</td></tr><tr><td>ghaH — він/вона</td><td>chaH — вони</td></tr></table><p><em>tlhIngan jIH.</em> — Я клінгон. Займенник стоїть після іменника.</p>
+  <h3>Суфікси</h3><p><em>-\u2019a\u2019</em> — питання (bIyaj\u2019a\u2019? — розумієш?), <em>-be\u2019</em> — заперечення (jIyajbe\u2019 — не розумію).</p>`,
+  write:'Привітайтеся клінгонською, скажіть хто ви (воїн, друг, клінгон) і спитайте, чи вас розуміють (2–3 речення).'},
+ {id:'tlh2',title:'Soj',sub:'Їжа · префікси без об\u2019єкта',
+  vocab:[['Soj','їжа'],['HIq','алкогольний напій'],['qagh','гагх (страва)'],['Sop','їсти'],['tlhutlh','пити'],['Qong','спати'],['Suv','битися'],["Qe'",'ресторан'],['puq','дитина'],["be'",'жінка'],['loD','чоловік']],
+  sents:[['jISop.','Я їм.'],["bItlhutlh'a'?",'Ти п\u2019єш?'],['maSuv!','Ми б\u2019ємося!'],['Qong puq.','Дитина спить.'],['Sop loD.','Чоловік їсть.'],["SuQong'a'?",'Ви спите?']],
+  gram:[{q:'(я) ___Sop',a:'jI',o:['jI','bI','ma']},{q:'(ти) ___Qong',a:'bI',o:['bI','jI','Su']},{q:'(ми) ___Suv',a:'ma',o:['ma','Su','jI']},{q:'(ви) ___tlhutlh',a:'Su',o:['Su','ma','bI']},{q:'(він) ___Sop',a:'— без префікса',o:['— без префікса','jI','ma']},{q:'Дитина спить: Qong ___',a:'puq',o:['puq','loD','Soj']}],
+  why:'Коли немає об\u2019єкта: jI- (я), bI- (ти), ma- (ми), Su- (ви), без префікса (він, вона, вони). Підмет-іменник стоїть після дієслова: Qong puq — спить дитина.',
+  theory:`<h3>Хто робить — у префіксі</h3><table><tr><th>хто</th><th>префікс</th><th>приклад</th></tr><tr><td>я</td><td>jI-</td><td>jISop — я їм</td></tr><tr><td>ти</td><td>bI-</td><td>bIQong — ти спиш</td></tr><tr><td>він/вона/вони</td><td>—</td><td>Sop — їсть</td></tr><tr><td>ми</td><td>ma-</td><td>maSuv — ми б\u2019ємося</td></tr><tr><td>ви</td><td>Su-</td><td>SuQong — ви спите</td></tr></table>
+  <h3>Підмет — після дієслова</h3><p><em>Sop loD</em> — їсть чоловік. Клінгонською думка будується «задом наперед».</p>`,
+  write:'Напишіть клінгонською 3 речення про те, хто що робить (їсть, п\u2019є, спить), використовуючи різні префікси.'},
+ {id:'tlh3',title:'Soj vISop',sub:'Об\u2019єкт · порядок ОДП',
+  vocab:[['legh','бачити'],['yaj','розуміти'],['jatlh','говорити'],['ghaj','мати'],['ghoS','іти до'],['jagh','ворог'],['Duj','корабель'],['yuQ','планета'],['vI-','я → його/це'],['Da-','ти → його/це'],['qa-','я → тебе'],['mu-','він → мене']],
+  sents:[['Soj vISop.','Я їм їжу.'],['HIq Datlhutlh.','Ти п\u2019єш напій.'],['Duj vIlegh.','Я бачу корабель.'],['qalegh.','Я бачу тебе.'],['mulegh jagh.','Ворог бачить мене.'],["Qe' wIghoS.",'Ми йдемо до ресторану.'],["Duj legh SuvwI'.",'Воїн бачить корабель.']],
+  gram:[{q:'Soj ___Sop. (я → їжу)',a:'vI',o:['vI','jI','Da']},{q:'HIq ___tlhutlh. (ти → напій)',a:'Da',o:['Da','bI','vI']},{q:'___legh. (я → тебе)',a:'qa',o:['qa','vI','mu']},{q:'___legh jagh. (ворог → мене)',a:'mu',o:['mu','qa','jI']},{q:"Qe' ___ghoS. (ми → ресторан)",a:'wI',o:['wI','ma','vI']},{q:"Duj ___legh SuvwI'. (воїн → корабель)",a:'— без префікса',o:['— без префікса','vI','mu']}],
+  why:'З об\u2019єктом префікс показує і хто, і кого: vI- я→його, Da- ти→його, wI- ми→його, qa- я→тебе, mu- він→мене. Порядок: Об\u2019єкт · Дієслово · Підмет.',
+  theory:`<h3>Порядок: Об\u2019єкт · Дієслово · Підмет</h3><p><em>Duj legh SuvwI\u2019</em> — корабель бачить воїн = воїн бачить корабель.</p>
+  <h3>Префікси з об\u2019єктом</h3><table><tr><th>хто → кого</th><th>префікс</th></tr><tr><td>я → його/це</td><td>vI-</td></tr><tr><td>ти → його/це</td><td>Da-</td></tr><tr><td>ми → його/це</td><td>wI-</td></tr><tr><td>я → тебе</td><td>qa-</td></tr><tr><td>він → мене</td><td>mu-</td></tr><tr><td>він → його</td><td>—</td></tr></table>`,
+  write:'Напишіть клінгонською 3 речення з об\u2019єктом за схемою Об\u2019єкт–Дієслово–Підмет.'},
+ {id:'tlh4',title:"wa' cha' wej",sub:'Числа · множина · питання · наказ',
+  vocab:[["wa'",'один'],["cha'",'два'],['wej','три'],['loS','чотири'],['vagh','п\u2019ять'],['jav','шість'],['Soch','сім'],['chorgh','вісім'],['Hut','дев\u2019ять'],["wa'maH",'десять'],['nuq','що'],["'Iv",'хто'],['nuqDaq','де']],
+  sents:[["cha' Duj vIlegh.",'Я бачу два кораблі.'],["SuvwI'pu' maH.",'Ми воїни.'],["nuqDaq 'oH Qe''e'?",'Де ресторан?'],['yISop!','Їж!'],["'Iv SoH?",'Хто ти?'],['wej jup vIghaj.','У мене три друзі.']],
+  gram:[{q:"SuvwI' → SuvwI'___ (воїни)",a:"pu'",o:["pu'",'mey',"Du'"]},{q:'Duj → Duj___ (кораблі)',a:'mey',o:['mey',"pu'","Du'"]},{q:'mIn → mIn___ (очі)',a:"Du'",o:["Du'",'mey',"pu'"]},{q:"wa' + cha' = ___",a:'wej',o:['wej','loS','vagh']},{q:'vagh + vagh = ___',a:"wa'maH",o:["wa'maH",'jav','Hut']},{q:'Пий! → ___tlhutlh!',a:'yI',o:['yI','jI','bI']}],
+  why:"Множина: -pu' (істоти, що говорять), -Du' (частини тіла), -mey (усе інше). Наказ одній особі: yI-. Числа стоять перед іменником.",
+  theory:`<h3>Числа</h3><p>wa\u2019, cha\u2019, wej, loS, vagh, jav, Soch, chorgh, Hut, wa\u2019maH (10). Число йде перед іменником: <em>cha\u2019 Duj</em>.</p>
+  <h3>Три множини</h3><table><tr><td>-pu\u2019</td><td>ті, хто говорить</td><td>SuvwI\u2019pu\u2019</td></tr><tr><td>-Du\u2019</td><td>частини тіла</td><td>mInDu\u2019</td></tr><tr><td>-mey</td><td>решта</td><td>Dujmey</td></tr></table>
+  <h3>Питання і наказ</h3><p><em>nuq</em> що, <em>\u2019Iv</em> хто, <em>nuqDaq</em> де. Наказ: <em>yI-</em> + дієслово: yISop! — їж!</p>`,
+  write:'Поставте клінгонською 2 питання (хто? де?), дайте один наказ і порахуйте до п\u2019яти.'}
+ ]}
+};
+
+/* ============================ SPEAKING TOPICS ============================ */
+const TOPICS=[
+ {id:'day',rp:0,t:'Як минув мій день',d:'Розкажіть учителю, що робили сьогодні.',p:'Розпитай студента, як минув його день: що він робив, що їв, з ким бачився, що сподобалося. Став прості уточнювальні питання.'},
+ {id:'movies',rp:0,t:'Кіно і серіали',d:'Улюблені фільми, жанри, що дивились нещодавно.',p:'Поговори зі студентом про кіно й серіали: жанри, улюблені фільми, що він дивився нещодавно, чи радив би.'},
+ {id:'books',rp:0,t:'Книги',d:'Що читаєте, улюблені автори й жанри.',p:'Поговори про книги: що студент читає, улюблені жанри й автори, паперові чи електронні.'},
+ {id:'hobby',rp:0,t:'Хобі та вільний час',d:'Чим ви займаєтесь на вихідних.',p:'Поговори про хобі, вихідні й вільний час студента.'},
+ {id:'travel',rp:0,t:'Подорожі',d:'Де ви були і куди мрієте поїхати.',p:'Поговори про подорожі: де студент був, куди хоче поїхати, як любить подорожувати.'},
+ {id:'food',rp:0,t:'Їжа і готування',d:'Улюблені страви, що ви вмієте готувати.',p:'Поговори про їжу: улюблені страви, що студент готує, традиційні страви його країни.'},
+ {id:'study',rp:0,t:'Навчання і робота',d:'Що ви вивчаєте, ваш звичайний тиждень.',p:'Поговори про навчання чи роботу студента: що він вивчає, як виглядає його тиждень, що подобається.'},
+ {id:'dirs',rp:1,t:'Як пройти до...',d:'Рольова гра: ви турист, учитель — перехожий.',p:'РОЛЬОВА ГРА. Ти — перехожий у місті, студент — турист, що шукає дорогу (вокзал, музей, аптеку). Відповідай як перехожий, давай напрямки, перепитуй. Почни з того, що турист щойно звернувся до тебе — спитай, чим допомогти.'},
+ {id:'cafe',rp:1,t:'У кафе',d:'Рольова гра: ви гість, учитель — офіціант.',p:'РОЛЬОВА ГРА. Ти — офіціант у кафе, студент — гість. Привітай, запропонуй меню, прийми замовлення, порекомендуй страву, принеси рахунок.'},
+ {id:'shop',rp:1,t:'На ринку',d:'Рольова гра: ви покупець, учитель — продавець.',p:'РОЛЬОВА ГРА. Ти — продавець на ринку, студент — покупець. Пропонуй товари, називай ціни, торгуйся по-доброму.'},
+ {id:'hotel',rp:1,t:'У готелі',d:'Рольова гра: заселення, питання про номер.',p:'РОЛЬОВА ГРА. Ти — адміністратор готелю, студент заселяється. Спитай ім\u2019я, на скільки ночей, запропонуй номер, розкажи про сніданок.'},
+ {id:'party',rp:1,t:'Знайомство на вечірці',d:'Рольова гра: ви знайомитесь з новою людиною.',p:'РОЛЬОВА ГРА. Ти — гість на вечірці, що знайомиться зі студентом. Представся, розпитай, звідки він, чим займається, спільні інтереси.'},
+ {id:'doctorless',rp:1,t:'Квитки на потяг',d:'Рольова гра: купівля квитка в касі.',p:'РОЛЬОВА ГРА. Ти — касир на вокзалі, студент купує квиток. Спитай куди, коли, в один бік чи туди й назад, назви ціну й платформу.'}
+];
+
+/* ============================ STATE ============================ */
+const KEY='mohomova-v1';
+const SK={lex:'Лексика',aud:'Аудіювання',gram:'Граматика',wri:'Письмо',spk:'Мовлення'};
+const TYPE_SK={pick:'lex',match:'lex',listen_pick:'aud',listen_type:'aud',fill:'gram',build:'wri',build_uk:'wri',write:'wri',speak:'spk'};
+const BOSS={en:{n:'Дракон Неправильних Дієслів',c:['#6b3a8a','#3d1f52']},ro:{n:'Стригой Діакритики',c:['#9aa08a','#5e6452']},sj:{n:'Болотяний троль Мутацій',c:['#4d6b3a','#2c4419']},tlh:{n:'Тарг-берсерк',c:['#8a4a2b','#5a2a16']}};
+const DEF={lang:'en',xp:0,skills:{lex:0,aud:0,gram:0,wri:0,spk:0},acorns:0,goal:20,days:{},met:{},frozen:{},streak:0,best:0,freezes:0,lastGoal:'',done:{},miss:{},used:{},st:{lessons:0,correct:0,ai:0,perfect:0,raids:0,bestWrite:0,talks:0},ach:{},inv:[],eq:{},q:null,wk:null,day:null};
+let S;
+function loadS(r){r=r||{};S=Object.assign(JSON.parse(JSON.stringify(DEF)),r);S.skills=Object.assign({},DEF.skills,r.skills||{});S.st=Object.assign({},DEF.st,r.st||{});if(!LANGS[S.lang])S.lang='en'}
+loadS(null);
+try{const r=localStorage.getItem(KEY);if(r)loadS(JSON.parse(r))}catch(e){}
+let docRef=null,saving=false,pend=false,saveT=null;
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{window.__mohoSave&&window.__mohoSave(S)}catch(e){}clearTimeout(saveT);saveT=setTimeout(pushDb,900);stats()}
+async function pushDb(){if(!docRef)return;if(saving){pend=true;return}saving=true;try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}saving=false;if(pend){pend=false;pushDb()}}
+
+/* ============================ HELPERS ============================ */
+const $=id=>document.getElementById(id);
+const app=$('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuf(a).slice(0,n);
+const L=()=>LANGS[S.lang];
+const apo=s=>String(s).replace(/[\u2019\u2018`\u00b4]/g,"'");
+const PUN=/[.,!?;:«»"\u201c\u201d\u2014]/g;
+function toks(s){return apo(s).replace(PUN,' ').split(/\s+/).filter(Boolean)}
+function norm(s,lang){s=apo(s).replace(PUN,' ').replace(/\s+/g,' ').trim();return LANGS[lang].loose?s.toLowerCase():s}
+function strip(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function compare(given,want,lang){
+ const g=norm(given,lang),w=norm(want,lang);
+ if(g===w)return{ok:true};
+ if(lang==='en'){const ex=x=>x.replace(/\bi'm\b/g,'i am').replace(/\b(\w+)'re\b/g,'$1 are').replace(/\b(he|she|it|what|where)'s\b/g,'$1 is').replace(/\bdon't\b/g,'do not').replace(/\bdoesn't\b/g,'does not').replace(/\bi'd\b/g,'i would').replace(/\bwe'd\b/g,'we would').replace(/\bcan't\b/g,'cannot').replace(/\bisn't\b/g,'is not').replace(/\baren't\b/g,'are not').replace(/\bo'clock\b/g,'oclock');if(ex(g)===ex(w))return{ok:true}}
+ if(!LANGS[lang].loose&&g.toLowerCase()===w.toLowerCase())return{ok:true,note:'Увага: у клінгонській регістр літер — частина слова. Правильно: '+want};
+ if(LANGS[lang].loose&&strip(g)===strip(w))return{ok:true,note:'Правильно, але перевірте діакритику: '+want};
+ return{ok:false};
+}
+function sim(a,b){a=strip(apo(a).replace(PUN,' ')).replace(/\s+/g,' ').trim();b=strip(apo(b).replace(PUN,' ')).replace(/\s+/g,' ').trim();if(!a||!b)return 0;const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return 1-m[a.length][b.length]/Math.max(a.length,b.length)}
+const ICON_SPK='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#fff" d="M1 4h2v4H1zM3 4h1V3h1V2h1v8H5V9H4V8H3zM8 3h1v1H8zM9 4h1v4H9zM8 8h1v1H8z"/></svg>';
+const ICON_SLOW='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#c3d98a" d="M3 5h5v1h1v2H2V7h1zM9 4h2v2H9zM3 8h1v1H3zM7 8h1v1H7zM4 4h3v1H4z"/></svg>';
+const ICON_MIC='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#fff" d="M5 1h2v1h1v4H7v1H5V6H4V2h1zM2 5h1v2h1v1h4V7h1V5h1v2H9v1H8v1H7v2H5V9H4V8H3V7H2z"/></svg>';
+
+/* ============================ DATES & STREAK ============================ */
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey(new Date());
+const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n,12))};
+const dayDiff=(a,b)=>{const p=k=>{const [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+function weekKey(){const d=new Date();const wd=(d.getDay()+6)%7;return addDays(today(),-wd)}
+function dayC(){const t=today();if(!S.day||S.day.date!==t)S.day={date:t,correct:{lex:0,aud:0,gram:0,wri:0,spk:0},lessons:0,perfect:0,ai:0,raids:0,xp:0,talks:0};return S.day}
+function checkStreak(){
+ if(!S.lastGoal)return;const t=today();const gap=dayDiff(S.lastGoal,t);if(gap<=1)return;
+ const miss=gap-1;
+ if(S.freezes>=miss){S.freezes-=miss;for(let i=1;i<=miss;i++)S.frozen[addDays(S.lastGoal,i)]=1;S.lastGoal=addDays(t,-1);reward('Стрік врятовано','Мохова заморозка вберегла ваш стрік: '+S.streak+' дн.',null)}
+ else{if(S.streak>=3)reward('Стрік згас','Серія з '+S.streak+' днів закінчилась. Почніть нову сьогодні!',null);S.streak=0;S.lastGoal=''}
+ persist();
+}
+function gainXP(n){
+ const t=today();S.xp+=n;S.days[t]=(S.days[t]||0)+n;dayC().xp+=n;
+ if(S.days[t]>=S.goal&&S.lastGoal!==t){S.streak=S.lastGoal===addDays(t,-1)?S.streak+1:1;S.lastGoal=t;S.met[t]=1;if(S.streak>S.best)S.best=S.streak;S.acorns+=5;reward('Денну ціль виконано!','Стрік: '+S.streak+' '+dn(S.streak)+'. +5 жолудів',null,'flame')}
+ const old=addDays(t,-70);for(const k of Object.keys(S.days))if(k<old){delete S.days[k];delete S.met[k];delete S.frozen[k]}
+}
+const dn=n=>n%10===1&&n%100!==11?'день':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'дні':'днів';
+
+/* ============================ SKILLS ============================ */
+const XPT=[0];{let p=0;for(let l=1;l<99;l++){p+=Math.floor(l+300*Math.pow(2,l/7));XPT.push(Math.floor(p/4))}}
+const lvl=x=>{let l=1;while(l<99&&x>=XPT[l])l++;return l};
+const totalLvl=()=>Object.values(S.skills).reduce((a,x)=>a+lvl(x),0);
+function skillXP(sk,n){const b=lvl(S.skills[sk]);S.skills[sk]+=n;const a=lvl(S.skills[sk]);if(a>b){S.acorns+=10*a;reward('Новий рівень!',SK[sk]+': рівень '+a+'. +'+(10*a)+' жолудів',null);LVLIT.filter(u=>u.sk===sk&&u.l<=a).forEach(u=>giveItem(u.id))}}
+
+/* ============================ ITEMS ============================ */
+const RAR=['Звичайний','Рідкісний','Епічний','Легендарний'],RCOL=['#a6b68b','#6fb3b8','#c98be0','#ecd062'];
+const SLOTN={bg:'Тло',cape:'Плащ',body:'Тіло',head:'Голова',face:'Обличчя',held:'В руці',pet:'Компаньйон',use:'Витратне'};
+const IT={
+ i_acorncap:{n:'Шапка з жолудя',s:'head',sh:'acorn',c:['#8a5a2b','#5a3a1a'],r:0},
+ i_mossscarf:{n:'Шарф з моху',s:'body',sh:'scarf',c:['#5e8436','#c3d98a'],r:0},
+ i_firefly:{n:'Ліхтарик-світлячок',s:'held',sh:'lantern',c:['#5a3e22','#ecd062'],r:1},
+ i_shroomcrown:{n:'Корона з поганок',s:'head',sh:'crown',c:['#e9dfc4','#d4573b'],r:3},
+ i_ferncape:{n:'Плащ з папороті',s:'cape',sh:'fern',c:['#3d6624','#86ad52'],r:1},
+ i_dewglasses:{n:'Окуляри-росинки',s:'face',sh:'glasses',c:['#c3d98a','#6fb3b8'],r:1},
+ i_tristaff:{n:'Посох чотирьох мов',s:'held',sh:'staff',c:['#6b4f2e','#c98be0'],r:2},
+ i_tweed:{n:'Твідовий жакет',s:'body',sh:'vest',c:['#7a6a4a','#d9cfae'],r:2},
+ i_ie:{n:'Вишита сорочка-іє',s:'body',sh:'shirt',c:['#f0ead8','#c0392b'],r:2},
+ i_leafears:{n:'Вушка-листки',s:'face',sh:'leafears',c:['#86ad52','#3d6624'],r:2},
+ i_warplate:{n:'Обладунок воїна',s:'body',sh:'armor',c:['#5a5048','#b0473a'],r:2},
+ i_owl:{n:'Сова-співрозмовниця',s:'pet',sh:'owl',c:['#8a6a44','#ecd062'],r:2},
+ i_quill:{n:'Перо ворона',s:'held',sh:'quill',c:['#2a2a33','#e9dfc4'],r:1},
+ i_trollfang:{n:'Ікло троля',s:'held',sh:'fang',c:['#e9dfc4','#bfae8c'],r:1},
+ i_glade:{n:'Тло: Грибна галявина',s:'bg',sh:'glade',c:['#1f3a2a','#3d6624'],r:1},
+ i_chatterbox:{n:'Плащ балакуна',s:'cape',sh:'cape',c:['#8c3221','#ecd062'],r:2},
+ l_book:{n:'Книжка-гриб',s:'held',sh:'book',c:['#8c3221','#e9dfc4'],r:0},
+ l_libhood:{n:'Каптур бібліотекаря',s:'head',sh:'hood',c:['#3e5a2a','#c3d98a'],r:1},
+ l_shell:{n:'Мушля-слухавка',s:'held',sh:'horn',c:['#e9b9a0','#8a5a4a'],r:0},
+ l_moon:{n:'Плащ місячного сяйва',s:'cape',sh:'cape',c:['#2c3a5a','#c3d0e8'],r:1},
+ l_specs:{n:'Окуляри знавця',s:'face',sh:'glasses',c:['#ecd062','#e9f0d4'],r:0},
+ l_robe:{n:'Мантія правил',s:'body',sh:'robe',c:['#3a3f6b','#ecd062'],r:1},
+ l_inkquill:{n:'Чорнильне перо',s:'held',sh:'quill',c:['#e9dfc4','#2a2a33'],r:0},
+ l_scribe:{n:'Шапка писаря',s:'head',sh:'hood',c:['#6b4f2e','#d9a35a'],r:1},
+ l_horn:{n:'Жаб\u2019ячий горн',s:'held',sh:'horn',c:['#86ad52','#3d6624'],r:0},
+ l_frog:{n:'Жаба-співачка',s:'pet',sh:'frog',c:['#86ad52','#ecd062'],r:1},
+ s_amanita:{n:'Капелюх-мухомор',s:'head',sh:'mush',c:['#d4573b','#f6eedc'],r:1,price:120},
+ s_lichen:{n:'Плащ з лишайнику',s:'cape',sh:'cape',c:['#9aa86a','#5e6b3a'],r:0,price:150},
+ s_barkvest:{n:'Жилет з кори',s:'body',sh:'vest',c:['#6b4f2e','#3d2a16'],r:0,price:200},
+ s_swamp:{n:'Тло: Нічне болото',s:'bg',sh:'swamp',c:['#0f1a14','#ecd062'],r:1,price:250},
+ s_snail:{n:'Равлик-компаньйон',s:'pet',sh:'snail',c:['#b07a3a','#e9dfc4'],r:1,price:300},
+ s_beret:{n:'Берет з моху',s:'head',sh:'acorn',c:['#4a6b2a','#86ad52'],r:0,price:90},
+ s_freeze:{n:'Мохова заморозка',s:'use',sh:'ice',c:['#6fb3b8','#e9f6f8'],r:1,price:50,d:'Рятує стрік, якщо ви пропустите день. До 2 шт.'},
+ r_beetle:{n:'Шолом з панцира жука',s:'head',sh:'helm',c:['#2f5a4a','#86c0a0'],r:1},
+ r_amber:{n:'Бурштиновий ліхтар',s:'held',sh:'lantern',c:['#3d2a16','#e89a2a'],r:1},
+ r_moss:{n:'Мохові обладунки',s:'body',sh:'armor',c:['#4a6b2a','#c3d98a'],r:1},
+ r_cave:{n:'Тло: Печера тролів',s:'bg',sh:'cave',c:['#1a1a22','#4a4a5a'],r:2},
+ r_toad:{n:'Жаба-фамільяр',s:'pet',sh:'frog',c:['#6b3a8a','#ecd062'],r:2},
+ r_goldcrown:{n:'Корона Боса',s:'head',sh:'crown',c:['#ecd062','#d4573b'],r:3}
+};
+const LVLIT=[{sk:'lex',l:5,id:'l_book'},{sk:'lex',l:15,id:'l_libhood'},{sk:'aud',l:5,id:'l_shell'},{sk:'aud',l:15,id:'l_moon'},{sk:'gram',l:5,id:'l_specs'},{sk:'gram',l:15,id:'l_robe'},{sk:'wri',l:5,id:'l_inkquill'},{sk:'wri',l:15,id:'l_scribe'},{sk:'spk',l:5,id:'l_horn'},{sk:'spk',l:15,id:'l_frog'}];
+const SHOP=['s_freeze','s_beret','s_amanita','s_lichen','s_barkvest','s_swamp','s_snail'];
+const RAID=['r_beetle','r_amber','r_moss','r_cave','r_toad','r_goldcrown'];
+function giveItem(id){if(S.inv.includes(id))return;S.inv.push(id);const it=IT[id];if(!S.eq[it.s])S.eq[it.s]=id;reward('Новий предмет!',it.n+' · '+RAR[it.r],id)}
+function rollChest(tier){
+ const ac=20+Math.floor(Math.random()*30)+tier*30;S.acorns+=ac;
+ const pool=RAID.filter(id=>!S.inv.includes(id)&&IT[id].r<=1+tier);
+ const chance=0.35+tier*0.3;
+ if(pool.length&&Math.random()<chance){giveItem(pick(pool,1)[0])}
+ reward(tier?'Велика скриня!':'Скриня','+'+ac+' жолудів',null,'chest');
+}
+
+/* ============================ ACHIEVEMENTS ============================ */
+const langDone=k=>LANGS[k].units.every(u=>(S.done[u.id]||0)>0);
+const ACH=[
+ {id:'first',n:'Перший паросток',d:'Пройдіть перший урок',t:()=>S.st.lessons>=1,it:'i_acorncap'},
+ {id:'s3',n:'Три дні в лісі',d:'Стрік 3 дні',t:()=>S.best>=3,it:'i_mossscarf'},
+ {id:'s7',n:'Тиждень світлячків',d:'Стрік 7 днів',t:()=>S.best>=7,it:'i_firefly'},
+ {id:'s30',n:'Король грибниці',d:'Стрік 30 днів',t:()=>S.best>=30,it:'i_shroomcrown'},
+ {id:'l10',n:'Протоптана стежка',d:'Пройдіть 10 уроків',t:()=>S.st.lessons>=10,it:'i_ferncape'},
+ {id:'perf',n:'Чиста роса',d:'Урок без жодної помилки',t:()=>S.st.perfect>=1,it:'i_dewglasses'},
+ {id:'poly',n:'Поліглот',d:'Уроки всіма чотирма мовами',t:()=>Object.keys(LANGS).every(k=>S.used[k]),it:'i_tristaff'},
+ {id:'en',n:'Знавець англійської',d:'Пройдіть усі юніти англійської',t:()=>langDone('en'),it:'i_tweed'},
+ {id:'ro',n:'Знавець румунської',d:'Пройдіть усі юніти румунської',t:()=>langDone('ro'),it:'i_ie'},
+ {id:'sj',n:'Друг ельфів',d:'Пройдіть усі юніти синдарину',t:()=>langDone('sj'),it:'i_leafears'},
+ {id:'tlh',n:'Воїн Імперії',d:'Пройдіть усі юніти клінгонської',t:()=>langDone('tlh'),it:'i_warplate'},
+ {id:'ai20',n:'Співрозмовник',d:'20 реплік з ШІ-вчителем',t:()=>S.st.ai>=20,it:'i_owl'},
+ {id:'talk5',n:'Балакун',d:'Завершіть 5 розмов на теми',t:()=>S.st.talks>=5,it:'i_chatterbox'},
+ {id:'writer',n:'Перо майстра',d:'Отримайте 9+ балів за письмо',t:()=>S.st.bestWrite>=9,it:'i_quill'},
+ {id:'raid',n:'Мисливець на тролів',d:'Переможіть першого боса',t:()=>S.st.raids>=1,it:'i_trollfang'},
+ {id:'tl25',n:'Мохова слава',d:'Загальний рівень 25',t:()=>totalLvl()>=25,it:'i_glade'},
+ {id:'c100',n:'Сотня влучань',d:'100 правильних відповідей · +100 жолудів',t:()=>S.st.correct>=100,ac:100}
+];
+function checkAch(){for(const a of ACH){if(S.ach[a.id]||!a.t())continue;S.ach[a.id]=today();S.acorns+=25+(a.ac||0);reward('Ачівка: '+a.n,a.d+' · +'+(25+(a.ac||0))+' жолудів',null,'ach');if(a.it)giveItem(a.it)}}
+
+/* ============================ QUESTS ============================ */
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h||1}
+function genQuests(force){
+ const t=today();if(S.q&&S.q.date===t&&!force)return;
+ let seed=hash(t+(force?Math.random():''));const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const sks=Object.keys(SK).filter(k=>k!=='spk'||sample||dict);
+ const pool=[
+  ()=>{const sk=sks[R()*sks.length|0],n=8+(R()*8|0);return{t:'skill',sk,n,tx:'Правильно виконайте '+n+' вправ · '+SK[sk]}},
+  ()=>({t:'lessons',n:2,tx:'Пройдіть 2 уроки'}),
+  ()=>({t:'perfect',n:1,tx:'Пройдіть урок без жодної помилки'}),
+  ()=>({t:'xp',n:40,tx:'Здобудьте 40 XP за день'}),
+  ()=>({t:'raids',n:1,tx:'Переможіть боса в рейді'})];
+ if(sample){pool.push(()=>({t:'talks',n:1,tx:'Завершіть розмову з ШІ-вчителем на будь-яку тему',sk:'spk'}));pool.push(()=>({t:'ai',n:6,tx:'Обміняйтеся 6 репліками з ШІ-вчителем',sk:'spk'}))}
+ const list=[],used=new Set();let guard=0;
+ while(list.length<3&&guard++<50){const f=pool[R()*pool.length|0];const q=f();const k=q.t+(q.sk||'');if(used.has(q.t))continue;used.add(q.t);q.sk=q.sk||sks[R()*sks.length|0];q.ac=15+(R()*25|0);q.sxp=60+(R()*60|0);q.claimed=false;list.push(q)}
+ if(force&&S.q){S.q.list=S.q.list.map(o=>o.claimed?o:list.shift()||o);S.q.rerolled=true}else S.q={date:t,list,rerolled:false,bonus:false};
+ persist();
+}
+function qprog(q){const d=dayC();return Math.min(q.n,q.t==='skill'?d.correct[q.sk]:d[q.t]||0)}
+function claim(i){const q=S.q.list[i];if(q.claimed||qprog(q)<q.n)return;q.claimed=true;S.acorns+=q.ac;skillXP(q.sk,q.sxp);reward('Контракт виконано','+'+q.ac+' жолудів · +'+q.sxp+' XP '+SK[q.sk],null);if(S.q.list.every(x=>x.claimed)&&!S.q.bonus){S.q.bonus=true;rollChest(0)}checkAch();persist();render()}
+function wk(){const k=weekKey();if(!S.wk||S.wk.key!==k)S.wk={key:k,lessons:0,claimed:false};return S.wk}
+
+/* ============================ PLATFORM ============================ */
+let tts=null,dict=null,sample=null;
+let dictCb={p:null,f:null,s:null};
+async function say(text,slow){
+ const lang=L(),rate=slow?0.7:0.95;
+ if(tts){try{await tts.speak(text,{language:lang.tts,rate});return}catch(e){const c=e&&e.code;if(c==='not_granted')tts=null;else if(['viewer_stopped','busy','rate_limited'].includes(c))return;else{try{await tts.speak(text,{rate});return}catch(e2){}}}}
+ try{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang.ss;u.rate=rate;speechSynthesis.speak(u)}}catch(e){}
+}
+const canListen=()=>!!tts||('speechSynthesis' in window);
+function micStart(onPartial,onFinal,onState){
+ if(!dict)return;dictCb={p:onPartial,f:onFinal,s:onState};window.__mohoLang=L().ss;
+ dict.start().catch(e=>{if(e&&e.code==='not_granted'){dict=null;render()}});
+}
+function stopMic(){try{dict&&dict.stop().catch(()=>{})}catch(e){}}
+(async()=>{
+ const c=window.claude;if(!c||!c.use)return;
+ c.use('tts').then(t=>{tts=t}).catch(()=>{});
+ c.use('dictation').then(d=>{if(!d)return;dict=d;d.onPartial(x=>dictCb.p&&dictCb.p(x.text));d.onFinal(x=>dictCb.f&&dictCb.f(x.text));d.onState(x=>dictCb.s&&dictCb.s(x.state));if(view==='tutor')tutorView()}).catch(()=>{});
+ c.use('sample').then(s=>{sample=s;if(['home','speak','quests'].includes(view))render()}).catch(()=>{});
+ try{
+  const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+  if(d&&u){const id=await u.id();docRef=d.doc('data/users/'+id+'/progress');
+   const snap=await Promise.race([docRef.get(),new Promise(r=>setTimeout(()=>r(null),10000))]);
+   if(snap&&snap.exists){const r=snap.data();if((r.xp||0)>=S.xp){loadS(JSON.parse(JSON.stringify(r)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}stats();if(view!=='lesson'&&view!=='tutor')render()}else pushDb()}
+   else if(snap&&!(snap.metadata&&snap.metadata.fromCache))pushDb();
+  }
+ }catch(e){}
+})();
+
+/* ============================ PIXEL ART ============================ */
+const P=(x,c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+function scene(cv,seed){
+ const W=96,H=40;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ let s=seed;const R=()=>(s=(s*9301+49297)%233280)/233280;
+ for(let y=0;y<H;y++)P(x,y<14?'#0d150a':y<24?'#132010':'#18270f',0,y,W,1);
+ for(let i=0;i<40;i++)P(x,R()<.3?'#ecd062':'#c3d98a',R()*W|0,R()*24|0);
+ P(x,'#e8eccf',80,5,5,5);P(x,'#0d150a',82,5,3,2);P(x,'#0d150a',83,7,2,1);
+ const tree=(cx,base,h)=>{P(x,'#5a3e22',cx,base-h,3,h);P(x,'#3d2a16',cx+2,base-h,1,h);for(let r=0;r<9;r++){const w=16-Math.abs(r-4)*3;P(x,r%2?'#3d6624':'#4d7c2c',cx+1-w/2|0,base-h-10+r,w,1)}for(let i=0;i<10;i++)P(x,'#86ad52',cx-6+R()*14|0,base-h-9+R()*7|0)};
+ tree(10,33,10);tree(68,32,7);
+ const shroom=(cx,base,h,w)=>{P(x,'#e9dfc4',cx-1,base-h,3,h);P(x,'#bfae8c',cx+1,base-h,1,h);P(x,'#d4573b',cx-w/2+1|0,base-h-3,w-2,1);P(x,'#d4573b',cx-w/2|0,base-h-2,w,1);P(x,'#8c3221',cx-w/2|0,base-h-1,w,1);P(x,'#f6eedc',cx-2,base-h-2,1,1);P(x,'#f6eedc',cx+2,base-h-3,1,1)};
+ shroom(36,34,5,11);shroom(45,34,3,7);shroom(52,35,2,5);shroom(86,34,4,9);
+ for(let y=33;y<H;y++)for(let i=0;i<W;i++)P(x,y===33?(R()<.5?'#4a6b2a':'#5e8436'):(R()<.12?'#2c4419':'#23361a'),i,y);
+ for(let i=0;i<W;i++)if(R()<.35)P(x,'#86ad52',i,32);
+ for(let i=0;i<7;i++){const a=R()*W|0,b=14+R()*16|0;P(x,'rgba(236,208,98,.25)',a-1,b-1,3,3);P(x,'#ecd062',a,b)}
+}
+function goblin(x,ghost){
+ const g=ghost?'rgba(195,217,138,.16)':'#7fa650',d=ghost?'rgba(195,217,138,.1)':'#5e8436';
+ P(x,g,4,6,3,1);P(x,g,5,7,2,1);P(x,g,17,6,3,1);P(x,g,17,7,2,1);P(x,g,7,4,10,8);
+ if(!ghost){P(x,'#ecd062',9,7,2,1);P(x,'#ecd062',13,7,2,1);P(x,'#1a1208',10,7,1,1);P(x,'#1a1208',14,7,1,1);P(x,'#3d2a16',10,10,4,1);P(x,'#f6eedc',11,10,1,1)}
+ P(x,ghost?g:'#6b4f2e',8,12,8,7);P(x,g,6,13,2,4);P(x,g,16,13,2,4);P(x,d,9,19,2,3);P(x,d,13,19,2,3);P(x,ghost?d:'#3d2a16',8,22,3,1);P(x,ghost?d:'#3d2a16',13,22,3,1);
+}
+function drawBg(x,it){const [a,b]=it.c;P(x,a,0,0,24,24);
+ if(it.sh==='swamp'){let s=5;const R=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<7;i++)P(x,b,R()*24|0,R()*16|0);P(x,'#1f3a2a',0,20,24,4)}
+ if(it.sh==='glade'){P(x,b,0,17,24,7);P(x,'#d4573b',2,15,3,1);P(x,'#e9dfc4',3,16,1,1);P(x,'#d4573b',19,14,4,1);P(x,'#e9dfc4',20,15,1,2)}
+ if(it.sh==='cave'){for(let i=0;i<24;i+=4){P(x,b,i,0,3,2);P(x,b,i+1,2,1,2)}P(x,b,0,21,24,3)}}
+function drawItem(x,it){const [a,b]=it.c;
+ switch(it.sh){
+ case 'acorn':P(x,a,7,2,10,3);for(let i=7;i<17;i+=2)P(x,b,i,3);P(x,b,11,0,2,2);break;
+ case 'mush':P(x,a,10,0,4,1);P(x,a,8,1,8,1);P(x,a,6,2,12,1);P(x,a,5,3,14,2);P(x,b,8,2);P(x,b,12,1);P(x,b,15,3);P(x,b,7,4);P(x,b,11,3);break;
+ case 'crown':P(x,a,7,3,10,2);[7,10,13,16].forEach(i=>P(x,a,i,1,1,2));P(x,b,10,3);P(x,b,13,3);P(x,b,8,4);P(x,b,15,4);break;
+ case 'helm':P(x,a,6,1,12,4);P(x,a,6,5,2,3);P(x,a,16,5,2,3);P(x,b,6,4,12,1);P(x,b,11,1,2,3);break;
+ case 'hood':P(x,a,6,2,12,3);P(x,a,5,4,2,8);P(x,a,17,4,2,8);P(x,b,6,4,12,1);break;
+ case 'glasses':P(x,a,8,6,4,3);P(x,a,12,6,4,3);P(x,b,9,7,2,1);P(x,b,13,7,2,1);break;
+ case 'leafears':P(x,a,1,5,5,2);P(x,a,2,4,3,1);P(x,b,2,6,3,1);P(x,a,18,5,5,2);P(x,a,19,4,3,1);P(x,b,19,6,3,1);break;
+ case 'scarf':P(x,a,7,11,10,2);P(x,a,14,13,2,4);P(x,b,14,16,2,1);P(x,b,8,11);P(x,b,11,12);break;
+ case 'shirt':P(x,a,8,12,8,7);P(x,a,6,13,2,3);P(x,a,16,13,2,3);for(let i=8;i<16;i+=2){P(x,b,i,13);P(x,b,i+1,17)}P(x,b,6,15,2,1);P(x,b,16,15,2,1);break;
+ case 'vest':P(x,a,8,12,3,7);P(x,a,13,12,3,7);P(x,b,8,18,8,1);P(x,b,9,14);P(x,b,14,14);break;
+ case 'armor':P(x,a,8,12,8,7);P(x,b,8,14,8,1);P(x,b,8,16,8,1);P(x,a,5,12,3,2);P(x,a,16,12,3,2);P(x,b,11,12,2,1);break;
+ case 'robe':P(x,a,7,12,10,10);P(x,b,11,12,2,10);P(x,a,6,13,1,4);P(x,a,17,13,1,4);break;
+ case 'cape':P(x,a,5,11,14,11);P(x,b,5,21,14,1);P(x,b,5,11,1,10);P(x,b,18,11,1,10);break;
+ case 'fern':P(x,a,5,11,14,11);for(let i=0;i<5;i++){P(x,b,6+i,12+i*2);P(x,b,17-i,12+i*2)}break;
+ case 'staff':P(x,a,19,5,1,17);P(x,b,18,2,3,3);P(x,'#ffffff',19,3);break;
+ case 'lantern':P(x,a,19,11,1,2);P(x,a,18,13,3,1);P(x,a,18,14,1,4);P(x,a,20,14,1,4);P(x,b,19,14,1,4);P(x,a,18,18,3,1);break;
+ case 'quill':for(let i=0;i<7;i++)P(x,a,22-i,5+i,2,1);P(x,b,16,12,1,4);break;
+ case 'book':P(x,a,18,13,5,6);P(x,b,19,14,3,4);P(x,a,20,13,1,6);break;
+ case 'horn':P(x,a,18,12,2,2);P(x,a,19,14,2,2);P(x,a,20,16,3,3);P(x,b,21,17);break;
+ case 'fang':P(x,a,19,9,3,3);P(x,a,19,12,2,3);P(x,a,19,15,1,2);P(x,b,19,9,3,1);break;
+ case 'owl':P(x,a,0,17,6,7);P(x,a,0,16);P(x,a,5,16);P(x,b,1,18,2,2);P(x,b,3,18,2,2);P(x,'#1a1208',1,18);P(x,'#1a1208',4,18);P(x,'#d4573b',2,20,2,1);break;
+ case 'snail':P(x,b,0,22,8,2);P(x,b,7,20,1,2);P(x,a,1,17,5,5);P(x,b,2,18,3,3);P(x,a,3,19);break;
+ case 'frog':P(x,a,0,19,7,5);P(x,a,0,18,2,1);P(x,a,5,18,2,1);P(x,b,0,18);P(x,b,6,18);P(x,'#1a1208',2,22,3,1);break;
+ case 'ice':P(x,a,10,4,4,16);P(x,a,6,8,12,8);P(x,b,11,6,2,12);P(x,b,8,11,8,2);break;
+ }}
+function avatar(cv,eq,scale){cv.width=24;cv.height=24;const x=cv.getContext('2d');x.clearRect(0,0,24,24);
+ const g=s=>eq[s]&&IT[eq[s]];
+ if(g('bg'))drawBg(x,g('bg'));else{P(x,'#0f170a',0,0,24,24);P(x,'#1e2c14',0,21,24,3)}
+ if(g('cape'))drawItem(x,g('cape'));goblin(x,false);
+ ['body','face','head','held','pet'].forEach(s=>{if(g(s))drawItem(x,g(s))});}
+function icon(cv,id){cv.width=24;cv.height=24;const x=cv.getContext('2d');const it=IT[id];
+ if(it.s==='bg'){drawBg(x,it);goblin(x,true);return}
+ P(x,'#0f170a',0,0,24,24);if(it.s==='use'){drawItem(x,it);return}
+ if(it.s==='cape')drawItem(x,it);goblin(x,true);if(it.s!=='cape')drawItem(x,it)}
+function boss(cv,lang){cv.width=32;cv.height=24;const x=cv.getContext('2d');const [a,b]=BOSS[lang].c;P(x,'#0f170a',0,0,32,24);
+ P(x,b,8,4,16,18);P(x,a,9,3,14,17);P(x,a,6,10,3,8);P(x,a,23,10,3,8);P(x,b,10,20,4,4);P(x,b,18,20,4,4);
+ P(x,'#ecd062',12,8,3,2);P(x,'#ecd062',18,8,3,2);P(x,'#d4573b',13,8);P(x,'#d4573b',19,8);P(x,'#1a1208',12,13,9,3);P(x,'#f6eedc',13,13);P(x,'#f6eedc',19,13);P(x,'#f6eedc',16,15);
+ if(lang==='en'){P(x,a,5,2,4,4);P(x,a,23,2,4,4)}else if(lang==='tlh'){for(let i=10;i<22;i+=2)P(x,b,i,3,1,2)}else if(lang==='ro'){P(x,'#3d1f52',8,2,16,2)}else{P(x,'#86ad52',9,3,14,2)}}
+function flameIcon(cv,on){cv.width=12;cv.height=12;const x=cv.getContext('2d');const c=on?['#d4573b','#ecd062']:['#3e5a2a','#4a6b2a'];P(x,c[0],4,1,2,2);P(x,c[0],3,3,5,3);P(x,c[0],2,5,8,5);P(x,c[0],3,10,6,1);P(x,c[1],5,6,2,4);P(x,c[1],4,8,4,2)}
+
+/* ============================ REWARDS ============================ */
+const RQ=[];
+function reward(title,text,item,kind){RQ.push({title,text,item,kind});if(view!=='lesson')showReward()}
+function showReward(){const r=RQ[0];if(!r||$('rw').classList.contains('on'))return;
+ $('rwBox').innerHTML=`<h2 style="color:var(--gold)">${esc(r.title)}</h2>${r.item?`<div class="rw-item"><canvas id="rwc"></canvas></div>`:r.kind==='flame'?`<div class="rw-item"><canvas id="rwf"></canvas></div>`:''}<p style="font-size:18px">${esc(r.text)}</p><button class="btn gold" id="rwok" style="min-width:180px">Чудово</button>`;
+ if(r.item)icon($('rwc'),r.item);if(r.kind==='flame')flameIcon($('rwf'),true);
+ $('rw').classList.add('on');$('rwok').focus();
+ $('rwok').onclick=()=>{$('rw').classList.remove('on');RQ.shift();if(['home','hero','quests','shop'].includes(view))render();showReward()};}
+
+/* ============================ VIEWS ============================ */
+let view='home',LS=null,TU=null,T=null;
+function stats(){$('xp')&&($('xp').textContent=S.xp);$('streak').textContent=S.streak;$('acorns').textContent=S.acorns;$('tl').textContent=totalLvl()}
+function setNav(){document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===view)))}
+function go(v){stopMic();const f=$('foot');if(f)f.remove();view=v;render();window.scrollTo(0,0)}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('logo').onclick=()=>go('home');
+function render(){setNav();stats();({home,speak:speakView,quests:questView,hero:heroView,shop:shopView,lesson:lessonView,theory:theoryView,tutor:tutorView}[view]||home)()}
+function unitPct(u){return Math.min(1,(S.done[u.id]||0)/3)}
+function langLessons(k){return LANGS[k].units.reduce((a,u)=>a+(S.done[u.id]||0),0)}
+function langTabs(){return `<div class="tabs" role="group" aria-label="Мова">${Object.entries(LANGS).map(([k,v])=>`<button class="tab" data-l="${k}" aria-pressed="${k===S.lang}">${v.code} · ${esc(v.name)}</button>`).join('')}</div>`}
+function bindTabs(){app.querySelectorAll('.tab[data-l]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;persist();render()})}
+
+function streakCard(){
+ const t=today(),days=[...Array(7)].map((_,i)=>addDays(t,i-6)),WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
+ const got=S.days[t]||0,pct=Math.min(100,got/S.goal*100);
+ return `<section class="card"><div class="streak"><div class="flame"><canvas id="fl"></canvas>${S.streak}</div><div><b style="font:10px/1.6 var(--px)">${S.lastGoal===t?'Ціль на сьогодні виконано':'Виконайте денну ціль, щоб продовжити стрік'}</b><div style="color:var(--mute);font-size:15px">Найкращий: ${S.best} · Заморозки: ${S.freezes}/2</div></div></div>
+ <div class="week">${days.map(k=>{const [y,m,d]=k.split('-').map(Number);const wd=WD[new Date(y,m-1,d).getDay()];return `<span class="${S.met[k]?'met':S.frozen[k]?'frz':''} ${k===t?'tod':''}"><i></i>${wd}</span>`}).join('')}</div>
+ <div class="goal">Денна ціль<div class="prog"><b style="width:${pct}%"></b></div>${got}/<select id="gl" aria-label="Денна ціль">${[10,20,30,50].map(n=>`<option ${n===S.goal?'selected':''}>${n}</option>`).join('')}</select> XP</div></section>`;
+}
+function bindStreak(){flameIcon($('fl'),S.lastGoal===today());$('gl').onchange=()=>{S.goal=+$('gl').value;persist();render()}}
+
+function home(){
+ view='home';setNav();closeSheet();const lang=L(),miss=(S.miss[S.lang]||[]).length;const ll=langLessons(S.lang);
+ app.innerHTML=`${langTabs()}
+ <section class="hero"><canvas id="cv"></canvas><div class="over"><div><h1>${esc(lang.self)}</h1><p>${esc(lang.name)} · уроків пройдено: ${ll}</p></div><button class="btn gold" id="go">Продовжити</button></div></section>
+ <p class="note">${esc(lang.blurb)}</p>
+ ${streakCard()}
+ <div class="path">${lang.units.map((u,i)=>`<button class="node ${unitPct(u)>=1?'done':''}" data-u="${i}"><span class="orb">${i+1}</span><span><span class="t">${esc(u.title)}</span><br><span class="s">${esc(u.sub)}</span><span class="bar"><b style="width:${unitPct(u)*100}%"></b></span></span></button>`).join('')}</div>
+ <div class="actions">
+  <button class="btn red" id="raid" ${ll>=3?'':'disabled'}>Рейд: ${esc(BOSS[S.lang].n)}<small>${ll>=3?'Бій з босом за скриню з предметами':'Відкриється після 3 уроків цією мовою ('+ll+'/3)'}</small></button>
+  <button class="btn alt" id="rev" ${miss?'':'disabled'}>Повторення помилок<small>${miss?miss+' завдань чекають':'Помилок поки немає'}</small></button>
+ </div>`;
+ scene($('cv'),{en:53,ro:7,sj:31,tlh:113}[S.lang]);bindTabs();bindStreak();
+ app.querySelectorAll('.node').forEach(b=>b.onclick=()=>unitSheet(+b.dataset.u));
+ $('go').onclick=()=>{const i=lang.units.findIndex(u=>unitPct(u)<1);startLesson(i<0?lang.units.length-1:i)};
+ $('raid').onclick=startRaid;$('rev').onclick=startReview;
+ showReward();
+}
+function unitSheet(i){
+ const u=L().units[i];
+ $('sheetBox').innerHTML=`<button class="x" id="sx" aria-label="Закрити">X</button><h2>${i+1}. ${esc(u.title)}</h2><p class="note">${esc(u.sub)} · уроків пройдено: ${S.done[u.id]||0}</p>
+ <div class="grid"><button class="btn" id="s1">Урок</button><button class="btn alt" id="s2">Теорія і словник</button>
+ <button class="btn alt" id="s3" ${sample?'':'disabled'}>Письмо з перевіркою ШІ</button><button class="btn red" id="s4" ${sample?'':'disabled'}>Розмова на тему юніта</button></div>`;
+ $('sheet').classList.add('on');
+ $('sx').onclick=closeSheet;$('s1').onclick=()=>startLesson(i);$('s2').onclick=()=>{closeSheet();TU=i;go('theory')};
+ $('s3').onclick=()=>openTutor('write','u'+i);$('s4').onclick=()=>openTutor('chat','u'+i);
+}
+function closeSheet(){$('sheet').classList.remove('on')}
+$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+
+function theoryView(){
+ const u=L().units[TU];
+ app.innerHTML=`<div class="ls-top"><button class="btn alt" id="bk">Назад</button><h2 style="font-size:13px">${esc(u.title)}</h2></div>
+ <div class="theory">${u.theory}</div>
+ <div class="theory"><h3>Словник</h3><div class="voc">${u.vocab.map((v,i)=>`<button data-i="${i}"><span class="tl">${esc(v[0])}</span><span class="uk">${esc(v[1])}</span></button>`).join('')}</div></div>
+ <div class="theory"><h3>Фрази</h3><div class="voc">${u.sents.map((v,i)=>`<button data-s="${i}"><span class="tl">${esc(v[0])}</span><span class="uk">${esc(v[1])}</span></button>`).join('')}</div></div>
+ <button class="btn" id="st" style="width:100%">Почати урок</button>`;
+ $('bk').onclick=()=>go('home');$('st').onclick=()=>startLesson(TU);
+ app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>say(u.vocab[b.dataset.i][0]));
+ app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>say(u.sents[b.dataset.s][0]));
+}
+
+function speakView(){
+ const lang=L();
+ app.innerHTML=`${langTabs()}<h2 style="font-size:14px;margin:22px 0 6px">Спікінг · ${esc(lang.name)}</h2>
+ <p class="note">${sample?(dict?'Натисніть мікрофон і говоріть — учитель відповідає голосом і виправляє помилки. Після 3 реплік можна отримати підсумок.':'Голосове введення працює в Chrome і в застосунку Claude для ПК; на телефоні відповідайте текстом, учитель відповідає голосом.'):'ШІ-вчитель працює, коли сторінку відкрито в Claude.'}${lang.approx?' Говоріть за правилами англійської вимови — розпізнавач англійський, учитель угадає слова.':''}</p>
+ <section class="card"><h3>Теми для розмови</h3><div class="topics">${TOPICS.filter(t=>!t.rp).map(t=>`<button class="topic" data-t="${t.id}" ${sample?'':'disabled'}><b>${esc(t.t)}</b><span>${esc(t.d)}</span></button>`).join('')}</div></section>
+ <section class="card"><h3>Рольові ситуації</h3><div class="topics">${TOPICS.filter(t=>t.rp).map(t=>`<button class="topic rp" data-t="${t.id}" ${sample?'':'disabled'}><b>${esc(t.t)}</b><span>${esc(t.d)}</span></button>`).join('')}</div></section>
+ <section class="card"><h3>За темами юнітів</h3><div class="topics">${lang.units.map((u,i)=>`<button class="topic" data-u="${i}" ${sample?'':'disabled'}><b>${esc(u.title)}</b><span>${esc(u.sub)}</span></button>`).join('')}</div></section>`;
+ bindTabs();
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openTutor('chat','s:'+b.dataset.t));
+ app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>openTutor('chat','u'+b.dataset.u));
+}
+
+function npc(cv){cv.width=24;cv.height=24;const x=cv.getContext('2d');P(x,'#132010',0,0,24,24);goblin(x,false);drawItem(x,IT.s_amanita);drawItem(x,{sh:'staff',c:['#6b4f2e','#86ad52']});P(x,'#e9dfc4',9,11,6,3);P(x,'#e9dfc4',10,14,4,2)}
+function questView(){
+ genQuests();const w=wk();const ll=langLessons(S.lang);
+ app.innerHTML=`<section class="card"><div class="npc"><canvas id="np"></canvas><div><b style="font:10px var(--px);color:var(--lichen)">Мудрий Мухомор</b><p>Ось твої контракти на сьогодні, мандрівнику. Виконай усі три — і отримаєш скриню.</p></div></div></section>
+ <section class="card"><h3>Денні контракти</h3>${S.q.list.map((q,i)=>{const p=qprog(q);return `<div class="qrow"><div>${esc(q.tx)}<div class="prog"><b style="width:${p/q.n*100}%"></b></div><small>${p}/${q.n} · +${q.ac} жолудів · +${q.sxp} XP ${esc(SK[q.sk])}</small></div><button class="btn ${q.claimed?'alt':p>=q.n?'gold':'alt'}" data-c="${i}" ${q.claimed||p<q.n?'disabled':''}>${q.claimed?'Готово':'Забрати'}</button></div>`}).join('')}
+ <div class="goal"><button class="btn alt" id="rr" ${S.q.rerolled||S.acorns<10||S.q.list.every(q=>q.claimed)?'disabled':''}>Інші контракти · 10 жолудів</button><span>${S.q.bonus?'Скриню мудреця отримано':'Усі три → скриня мудреця'}</span></div></section>
+ <section class="card"><h3>Тижневий похід</h3><div class="qrow"><div>Пройдіть 10 уроків за тиждень<div class="prog"><b style="width:${Math.min(100,w.lessons*10)}%"></b></div><small>${Math.min(10,w.lessons)}/10 · Велика скриня</small></div><button class="btn ${w.lessons>=10&&!w.claimed?'gold':'alt'}" id="wkc" ${w.lessons>=10&&!w.claimed?'':'disabled'}>${w.claimed?'Готово':'Забрати'}</button></div></section>
+ <section class="card"><h3>Рейд</h3><div class="boss"><canvas id="bs"></canvas><div style="flex:1"><b style="font:10px/1.6 var(--px)">${esc(BOSS[S.lang].n)}</b><p class="note">Мішані завдання з усіх юнітів курсу «${esc(L().name)}». 3 життя. Серія влучань б\u2019є сильніше. Перемога — скриня з рідкісними предметами.</p></div></div><button class="btn red" id="rd" style="width:100%" ${ll>=3?'':'disabled'}>${ll>=3?'В бій':'Потрібно 3 уроки цією мовою ('+ll+'/3)'}</button></section>`;
+ npc($('np'));boss($('bs'),S.lang);
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>claim(+b.dataset.c));
+ $('rr').onclick=()=>{S.acorns-=10;genQuests(true);render()};
+ $('wkc').onclick=()=>{w.claimed=true;rollChest(1);persist();render()};
+ $('rd').onclick=startRaid;showReward();
+}
+
+function heroView(){
+ const own=S.inv.filter(id=>IT[id]);
+ app.innerHTML=`<section class="card"><div class="av"><canvas id="avc"></canvas><div><b style="font:12px var(--px);color:var(--lichen)">Загальний рівень ${totalLvl()}</b><p class="note">Жолуді: ${S.acorns} · XP: ${S.xp} · Найкращий стрік: ${S.best}</p><p class="note">Аватар-заготовка: предмети вдягаються на свої слоти, тож їх можна буде перенести на вашого власного персонажа.</p></div></div></section>
+ <section class="card"><h3>Навички</h3><div class="skills">${Object.keys(SK).map(k=>{const x=S.skills[k],l=lvl(x),a=XPT[l-1],b=XPT[l]||a+1;return `<div class="sk">${esc(SK[k])}<b>${l}</b><div class="prog"><b style="width:${l>=99?100:(x-a)/(b-a)*100}%"></b></div><small style="color:var(--mute);font-size:13px">${x} / ${b} XP</small></div>`}).join('')}</div></section>
+ <section class="card"><h3>Спорядження · торкніться, щоб вдягти або зняти</h3>${own.length?`<div class="inv">${own.map(id=>`<button class="it" data-i="${id}" aria-pressed="${S.eq[IT[id].s]===id}"><canvas data-ic="${id}"></canvas>${esc(IT[id].n)}<small style="color:${RCOL[IT[id].r]}">${SLOTN[IT[id].s]}</small></button>`).join('')}</div>`:'<p class="note">Предметів ще немає — пройдіть урок, щоб отримати перший.</p>'}</section>
+ <section class="card"><h3>Ачівки · ${Object.keys(S.ach).length}/${ACH.length}</h3>${ACH.map(a=>`<div class="ach ${S.ach[a.id]?'got':''}"><i></i><div><b>${esc(a.n)}</b><br><small>${esc(a.d)}${a.it?' · '+esc(IT[a.it].n):''}</small></div></div>`).join('')}</section>
+ ${window.__moho?`<section class="card"><h3>Налаштування</h3><p class="note">Ключ Claude API (створюється на console.anthropic.com). Зберігається лише на цьому телефоні.</p><div class="cfg"><input class="inp" id="ak" type="password" autocomplete="off" placeholder="${window.__moho.hasKey()?'Ключ збережено — введіть новий, щоб замінити':'sk-ant-...'}" style="font-size:16px"><button class="btn" id="aks">Зберегти ключ</button>${window.__moho.hasKey()?'<button class="btn alt" id="akd">Видалити ключ</button>':''}</div><div class="cfg"><label>Модель <select id="md"><option value="claude-sonnet-5-5">Sonnet — розумніша</option><option value="claude-haiku-5-5">Haiku — дешевша</option></select></label><label>Нагадування <select id="rt">${[17,18,19,20,21,22].map(h=>`<option value="${h}">${h}:00</option>`).join('')}<option value="-1">вимкнено</option></select></label></div></section>`:''}
+ <section class="card"><h3>Предмети за рівні навичок</h3><div class="inv">${LVLIT.map(u=>`<div class="it ${S.inv.includes(u.id)?'':'lock'}"><canvas data-ic="${u.id}"></canvas>${esc(IT[u.id].n)}<small>${esc(SK[u.sk])} ${u.l}</small></div>`).join('')}</div></section>`;
+ avatar($('avc'),S.eq);app.querySelectorAll('[data-ic]').forEach(c=>icon(c,c.dataset.ic));
+ if(window.__moho){const M=window.__moho;$('md').value=M.model();$('rt').value=String(M.remind());$('md').onchange=()=>M.setModel($('md').value);$('rt').onchange=()=>{M.setRemind(+$('rt').value);M.schedule(S)};$('aks').onclick=()=>{const v=$('ak').value.trim();if(!v)return;M.setKey(v);$('ak').value='';heroView()};if($('akd'))$('akd').onclick=()=>{M.setKey('');heroView()}}
+ app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=IT[b.dataset.i];S.eq[it.s]=S.eq[it.s]===b.dataset.i?null:b.dataset.i;persist();heroView()});
+ showReward();
+}
+function shopView(){
+ app.innerHTML=`<section class="card"><h3>Крамниця Мудрого Мухомора</h3><p class="note">Жолуді: <b style="color:#d9a35a">${S.acorns}</b>. Заробляйте їх уроками, контрактами, рейдами й ачівками.</p>
+ <div class="inv" style="margin-top:12px">${SHOP.map(id=>{const it=IT[id],own=it.s==='use'?S.freezes>=2:S.inv.includes(id);return `<div class="it"><canvas data-ic="${id}"></canvas><b style="font-weight:600">${esc(it.n)}</b><small style="color:${RCOL[it.r]}">${it.s==='use'?'Є: '+S.freezes+'/2':SLOTN[it.s]}</small><button class="btn ${own?'alt':'gold'}" data-b="${id}" ${own||S.acorns<it.price?'disabled':''} style="font-size:9px;padding:10px 8px;width:100%">${own?'Є':it.price}</button></div>`}).join('')}</div>
+ <p class="note">${esc(IT.s_freeze.d)}</p></section>
+ <section class="card"><h3>Трофеї рейдів</h3><div class="inv">${RAID.map(id=>`<div class="it ${S.inv.includes(id)?'':'lock'}"><canvas data-ic="${id}"></canvas>${esc(IT[id].n)}<small style="color:${RCOL[IT[id].r]}">${RAR[IT[id].r]}</small></div>`).join('')}</div></section>`;
+ app.querySelectorAll('[data-ic]').forEach(c=>icon(c,c.dataset.ic));
+ app.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const id=b.dataset.b,it=IT[id];if(S.acorns<it.price)return;S.acorns-=it.price;if(it.s==='use'){S.freezes=Math.min(2,S.freezes+1);reward('Куплено',it.n+' · '+S.freezes+'/2',id)}else giveItem(id);persist();shopView()});
+ showReward();
+}
+
+/* ============================ LESSON ============================ */
+function makeLesson(u,lightAll){
+ const lang=L(),V=u.vocab,T_=u.sents,G=u.gram,ex=[];
+ const allT=lang.units.flatMap(x=>x.sents);
+ pick(V,2).forEach(v=>ex.push({t:'pick',q:v[0],say:true,a:v[1],opts:shuf([v[1],...pick(V.filter(x=>x!==v),3).map(x=>x[1])])}));
+ pick(V,1).forEach(v=>ex.push({t:'pick',q:v[1],a:v[0],opts:shuf([v[0],...pick(V.filter(x=>x!==v),3).map(x=>x[0])])}));
+ ex.push({t:'match',pairs:pick(V,5)});
+ if(canListen()){
+  pick(T_,1).forEach(s=>ex.push({t:'listen_pick',audio:s[0],a:s[0],opts:shuf([s[0],...pick(allT.filter(x=>x!==s),3).map(x=>x[0])])}));
+  pick(V,1).forEach(v=>ex.push({t:'listen_pick',audio:v[0],a:v[0],opts:shuf([v[0],...pick(V.filter(x=>x!==v),3).map(x=>x[0])])}));
+  pick(T_,1).forEach(s=>ex.push({t:'listen_type',audio:s[0],a:s[0],uk:s[1]}));
+ }
+ pick(T_,2).forEach(s=>{const want=toks(s[0]);const extra=pick([...new Set(allT.filter(x=>x!==s).flatMap(x=>toks(x[0])))].filter(w=>!want.includes(w)),3);ex.push({t:'build',q:s[1],a:s[0],tiles:shuf(want.concat(extra))})});
+ pick(T_,1).forEach(s=>{const want=toks(s[1]);const lw=want.map(z=>z.toLowerCase());const extra=pick([...new Set(allT.filter(x=>x!==s).flatMap(x=>toks(x[1])))].filter(w=>!lw.includes(w.toLowerCase())),3);ex.push({t:'build_uk',q:s[0],a:s[1],tiles:shuf(want.concat(extra))})});
+ pick(G,3).forEach(g=>ex.push({t:'fill',q:g.q,a:g.a,opts:shuf(g.o),uk:g.uk||'',why:u.why}));
+ pick(T_,1).forEach(s=>ex.push({t:'write',q:s[1],a:s[0]}));
+ if(dict&&lang.spoken)pick(T_,1).forEach(s=>ex.push({t:'speak',a:s[0],uk:s[1]}));
+ const m=ex.find(e=>e.t==='match');const rest=shuf(ex.filter(e=>e!==m));rest.splice(2,0,m);
+ return rest;
+}
+function makeRaid(){const all=L().units.flatMap(u=>makeLesson(u).filter(e=>e.t!=='match'&&e.t!=='speak'));return shuf(all).slice(0,14)}
+function startLesson(i){closeSheet();LS={unit:i,q:makeLesson(L().units[i]),k:0,right:0,wrong:0,state:'ask',ans:null,mode:'lesson'};go('lesson')}
+function startReview(){const m=(S.miss[S.lang]||[]).slice(-12);if(!m.length)return;LS={unit:-1,q:shuf(m.map(x=>JSON.parse(JSON.stringify(x)))),k:0,right:0,wrong:0,state:'ask',ans:null,mode:'review'};go('lesson')}
+function startRaid(){if(langLessons(S.lang)<3)return;LS={unit:-1,q:makeRaid(),k:0,right:0,wrong:0,state:'ask',ans:null,mode:'raid',hp:100,hearts:3,combo:0};go('lesson')}
+
+const TITLES={pick:'Оберіть правильний переклад',match:'Знайдіть пари',listen_pick:'Що ви почули?',listen_type:'Запишіть, що чуєте',build:'Перекладіть, склавши речення',build_uk:'Перекладіть українською',fill:'Заповніть пропуск',write:'Напишіть переклад',speak:'Скажіть уголос'};
+function lessonView(){
+ if(!LS)return go('home');
+ const e=LS.q[LS.k];if(!e)return finish();
+ LS.ans=null;LS.state='ask';
+ const pct=Math.round(LS.k/LS.q.length*100);
+ let body='';
+ const opts=()=>`<div class="opts">${e.opts.map((o,i)=>`<button class="opt" data-o="${i}" aria-pressed="false">${esc(o)}</button>`).join('')}</div>`;
+ const big=`<div class="big-spk"><button class="spk" id="sp" aria-label="Прослухати">${ICON_SPK}</button><button class="spk slow" id="sl" aria-label="Повільно">${ICON_SLOW}</button></div>`;
+ const ta=`<textarea class="inp" id="tx" rows="2" placeholder="Напишіть ${esc(L().name.toLowerCase())}..." autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>`;
+ if(e.t==='pick')body=`<div class="q"><span class="tl">${esc(e.q)}</span>${e.say?`<button class="spk" id="sp" aria-label="Прослухати">${ICON_SPK}</button>`:''}</div>${opts()}`;
+ else if(e.t==='listen_pick')body=big+opts();
+ else if(e.t==='listen_type')body=big+ta;
+ else if(e.t==='build'||e.t==='build_uk')body=`<div class="q"><span class="${e.t==='build_uk'?'tl':''}">${esc(e.q)}</span>${e.t==='build_uk'?`<button class="spk" id="sp" aria-label="Прослухати">${ICON_SPK}</button>`:''}</div><div class="answer" id="ansRow"></div><div class="bank" id="bank">${e.tiles.map((w,i)=>`<button class="tile" data-w="${i}">${esc(w)}</button>`).join('')}</div>`;
+ else if(e.t==='fill'){const p=e.q.split('___');body=`<div class="q" style="font-size:22px"><span>${esc(p[0])}<span class="gap" id="gp">&nbsp;</span>${esc(p[1]||'')}</span></div>${e.uk?`<p class="sub">${esc(e.uk)}</p>`:''}${opts()}`}
+ else if(e.t==='write')body=`<div class="q">${esc(e.q)}</div>${ta}`;
+ else if(e.t==='speak')body=`<div class="q"><span class="tl">${esc(e.a)}</span><button class="spk" id="sp" aria-label="Прослухати">${ICON_SPK}</button></div><p class="sub">${esc(e.uk)}</p><button class="mic" id="mic" aria-label="Говорити">${ICON_MIC}</button><div class="heard" id="hd"></div><button class="btn alt" id="skip">Не можу говорити зараз</button>`;
+ else if(e.t==='match'){const R=shuf(e.pairs.map(p=>p[1]));body=`<div class="match">${e.pairs.map((p,i)=>`<button class="opt" data-l="${i}">${esc(p[0])}</button><button class="opt" data-r="${esc(R[i])}">${esc(R[i])}</button>`).join('')}</div>`}
+ const top=LS.mode==='raid'?`<div class="boss"><canvas id="bs"></canvas><div style="flex:1"><b style="font:9px/1.6 var(--px)">${esc(BOSS[S.lang].n)}</b><div class="hp"><b style="width:${Math.max(0,LS.hp)}%"></b></div><div class="hearts">${'■ '.repeat(LS.hearts)}<span style="color:var(--line)">${'■ '.repeat(3-LS.hearts)}</span>${LS.combo>1?' · серія ×'+LS.combo:''}</div></div></div>`:'';
+ app.innerHTML=`<div class="ls-top"><button class="btn alt" id="qt" aria-label="Вийти">X</button>${LS.mode==='raid'?'<div style="flex:1"></div>':`<div class="prog"><b style="width:${pct}%"></b></div>`}</div>${top}
+ <section class="ex"><h2>${TITLES[e.t]}</h2>${body}</section>`;
+ if($('bs'))boss($('bs'),S.lang);
+ foot('ask');
+ $('qt').onclick=()=>go('home');
+ const audio=e.audio||(e.t==='build_uk'?e.q:e.t==='speak'?e.a:e.q);
+ if($('sp'))$('sp').onclick=()=>say(audio);if($('sl'))$('sl').onclick=()=>say(audio,true);
+ if(e.t==='listen_pick'||e.t==='listen_type'||(e.t==='pick'&&e.say))setTimeout(()=>say(audio),250);
+ app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');LS.ans=e.opts[b.dataset.o];if($('gp'))$('gp').textContent=LS.ans;if(e.t==='pick'&&!e.say)say(LS.ans);ready2()});
+ const tx=$('tx');if(tx){tx.oninput=()=>{LS.ans=tx.value;ready2()};tx.onkeydown=k=>{if(k.key==='Enter'&&!k.shiftKey){k.preventDefault();check()}};tx.focus()}
+ if(e.t==='build'||e.t==='build_uk'){LS.sel=[];const row=$('ansRow');const upd=()=>{LS.ans=LS.sel.map(c=>c.textContent).join(' ');ready2()};app.querySelectorAll('#bank .tile').forEach(b=>b.onclick=()=>{if(b.classList.contains('ghost')||LS.state!=='ask')return;b.classList.add('ghost');const c=document.createElement('button');c.className='tile';c.textContent=e.tiles[b.dataset.w];c.onclick=()=>{if(LS.state!=='ask')return;c.remove();b.classList.remove('ghost');LS.sel=LS.sel.filter(x=>x!==c);upd()};LS.sel.push(c);row.appendChild(c);upd()})}
+ if(e.t==='match')matchSetup(e);
+ if(e.t==='speak'){const hd=$('hd');let acc='';$('mic').onclick=()=>{if($('mic').classList.contains('on')){stopMic();return}acc='';hd.textContent='';micStart(t=>{hd.textContent=(acc+' '+t).trim()},t=>{acc=(acc+' '+t).trim();hd.textContent=acc;LS.ans=acc;ready2()},st=>{const m=$('mic');if(m)m.classList.toggle('on',st==='listening')})};$('skip').onclick=()=>{stopMic();LS.k++;lessonView()}}
+}
+function matchSetup(e){
+ let L1=null,R1=null,left=e.pairs.length;
+ const tryM=()=>{if(!L1||!R1)return;const p=e.pairs[L1.dataset.l];if(p[1]===R1.dataset.r){[L1,R1].forEach(b=>{b.classList.add('good');b.disabled=true});left--;if(left===0){LS.right++;skillXP('lex',10);dayC().correct.lex++;LS.state='done';persist();foot('ok',{msg:'Усі пари знайдено!'})}}else{const a=L1,b=R1;a.classList.add('bad');b.classList.add('bad');setTimeout(()=>{a.classList.remove('bad');b.classList.remove('bad')},500)}[L1,R1].forEach(b=>b.setAttribute('aria-pressed','false'));L1=R1=null};
+ app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');L1=b;say(e.pairs[b.dataset.l][0]);tryM()});
+ app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');R1=b;tryM()});
+}
+function ready2(){const b=$('ck');if(b)b.disabled=!(LS.ans&&String(LS.ans).trim())}
+function foot(kind,o={}){
+ let f=$('foot');if(!f){f=document.createElement('div');f.id='foot';f.className='foot';document.body.appendChild(f)}
+ const e=LS&&LS.q[LS.k];
+ if(kind==='ask'){f.className='foot';f.innerHTML=`<div class="wrap"><div class="msg"></div>${e&&e.t==='match'?'':'<button class="btn" id="ck" disabled>Перевірити</button>'}</div>`;const ck=$('ck');if(ck)ck.onclick=check;return}
+ f.className='foot '+(kind==='ok'?'ok':'no');
+ f.innerHTML=`<div class="wrap"><div class="msg"><b>${esc(o.head||(kind==='ok'?pick(['Чудово!','Так тримати!','Правильно!','Мохово!'],1)[0]:'Майже!'))}</b>${o.msg?esc(o.msg):''}${o.why?`<br><span style="color:var(--mute)">${esc(o.why)}</span>`:''}</div><button class="btn ${kind==='ok'?'':'red'}" id="nx">Далі</button></div>`;
+ $('nx').onclick=next;$('nx').focus();
+}
+function check(){
+ const e=LS.q[LS.k];if(LS.state!=='ask'||!LS.ans)return;stopMic();
+ let r;
+ if(e.t==='build_uk'){r={ok:LS.ans.toLowerCase()===toks(e.a).join(' ').toLowerCase()}}
+ else if(e.t==='build'){r=compare(LS.ans,toks(e.a).join(' '),S.lang)}
+ else if(e.t==='speak'){const ap=L().approx,s=ap?sim(LS.ans.replace(/\s/g,''),e.a.replace(/\s/g,'')):sim(LS.ans,e.a),th=ap?0.5:0.75;r={ok:s>=th,note:s<0.95?'Розпізнано: «'+LS.ans+'»':''};if(!r.ok)r.msg='Розпізнано: «'+LS.ans+'». Послухайте зразок і спробуйте ще.'}if(L().approx&&r.ok)r.note='Розпізнавач чує англійською: «'+LS.ans+'» — звучить близько!'
+ else if(e.t==='pick'||e.t==='listen_pick'||e.t==='fill')r={ok:LS.ans===e.a};
+ else r=compare(LS.ans,e.a,S.lang);
+ LS.state='done';
+ app.querySelectorAll('[data-o]').forEach(b=>{b.disabled=true;const v=e.opts[b.dataset.o];if(v===e.a)b.classList.add('good');else if(v===LS.ans)b.classList.add('bad')});
+ const sk=TYPE_SK[e.t];let head=null;
+ if(r.ok){LS.right++;S.st.correct++;dayC().correct[sk]++;S.acorns+=1;gainXP(1);skillXP(sk,LS.mode==='raid'?15:10);if(LS.mode==='review')dropMiss(e);
+  if(LS.mode==='raid'){LS.combo++;const dmg=10+Math.min(LS.combo-1,5)*2;LS.hp-=dmg;head='Удар! −'+dmg}
+  foot('ok',{head,msg:r.note||'',why:e.t==='listen_type'?e.uk:''})}
+ else{LS.wrong++;addMiss(e);
+  if(LS.mode==='raid'){LS.hearts--;LS.combo=0;head='Бос б\u2019є у відповідь!'}else if(!e._again){const c=JSON.parse(JSON.stringify(e));c._again=1;LS.q.push(c)}
+  foot('no',{head,msg:r.msg||('Правильно: '+e.a),why:e.t==='fill'?e.why:''})}
+ persist();
+}
+function addMiss(e){const c=JSON.parse(JSON.stringify(e));delete c._again;const m=S.miss[S.lang]=S.miss[S.lang]||[];const k=JSON.stringify([c.t,c.a,c.q]);if(!m.some(x=>JSON.stringify([x.t,x.a,x.q])===k))m.push(c);if(m.length>40)m.shift()}
+function dropMiss(e){const k=JSON.stringify([e.t,e.a,e.q]);S.miss[S.lang]=(S.miss[S.lang]||[]).filter(x=>JSON.stringify([x.t,x.a,x.q])!==k)}
+function next(){
+ if(LS.mode==='raid'){if(LS.hp<=0)return raidEnd(true);if(LS.hearts<=0)return raidEnd(false);if(LS.k+1>=LS.q.length)LS.q=LS.q.concat(makeRaid())}
+ LS.k++;if(LS.k>=LS.q.length)return finish();lessonView();window.scrollTo(0,0)}
+document.addEventListener('keydown',k=>{if(view!=='lesson'||k.key!=='Enter'||!LS)return;if(document.activeElement&&document.activeElement.id==='tx')return;if(LS.state==='done'&&$('nx')){k.preventDefault();next()}else if(LS.state==='ask'&&LS.ans){k.preventDefault();check()}});
+function endScreen(title,cards,btns){
+ const f=$('foot');if(f)f.remove();
+ app.innerHTML=`<div class="done-card"><canvas id="cv" style="width:min(420px,100%);image-rendering:pixelated;border:4px solid var(--line)"></canvas><h1>${esc(title)}</h1>
+ <div class="actions" style="max-width:560px;margin:0 auto">${cards.map(c=>`<div class="theory" style="margin:0"><h3>${esc(c[0])}</h3><div class="big">${esc(c[1])}</div></div>`).join('')}</div>
+ <div class="actions" style="max-width:560px;margin:22px auto 0">${btns}</div></div>`;
+ scene($('cv'),LS.right*13+5);
+}
+function finish(){
+ const acc=Math.round(LS.right/Math.max(1,LS.right+LS.wrong)*100),d=dayC();
+ const gain=10+(LS.wrong===0?5:0);gainXP(gain);S.acorns+=10;
+ if(LS.mode==='lesson'){const id=L().units[LS.unit].id;S.done[id]=(S.done[id]||0)+1;S.st.lessons++;d.lessons++;wk().lessons++;S.used[S.lang]=1;if(LS.wrong===0){S.st.perfect++;d.perfect++}}
+ checkAch();persist();
+ const talked=(d.talkedDay||'')===today();
+ endScreen(LS.mode==='review'?'Повторення завершено!':'Урок пройдено!',[['Досвід','+'+gain],['Точність',acc+'%'],['Стрік',S.streak+' '+dn(S.streak)]],
+  `${sample&&LS.mode==='lesson'?`<button class="btn red" id="dy" style="grid-column:1/-1">${talked?'Ще раз поговорити з учителем':'Розкажіть учителю про свій день'}<small style="display:block;font:15px var(--tx);margin-top:6px">Завершальний спікінг · +XP Мовлення</small></button>`:''}<button class="btn" id="hm">На стежку</button>${LS.mode==='lesson'?`<button class="btn alt" id="ag">Ще раз</button>`:''}`);
+ $('hm').onclick=()=>go('home');if($('ag'))$('ag').onclick=()=>startLesson(LS.unit);if($('dy'))$('dy').onclick=()=>openTutor('chat','s:day');
+ view='done';showReward();
+}
+function raidEnd(win){
+ if(win){S.st.raids++;dayC().raids++;gainXP(20);S.acorns+=30}
+ checkAch();persist();
+ endScreen(win?'Бос переможений!':'Бос вистояв…',[['Влучання',String(LS.right)],['Помилки',String(LS.wrong)],['Нагорода',win?'Скриня':'—']],`<button class="btn" id="hm">На стежку</button><button class="btn alt" id="ag">${win?'Ще рейд':'Реванш'}</button>`);
+ $('hm').onclick=()=>go('home');$('ag').onclick=startRaid;view='done';
+ if(win)rollChest(1);showReward();
+}
+
+/* ============================ AI TUTOR ============================ */
+function topicInfo(key){
+ if(key&&key[0]==='u'){const u=L().units[+key.slice(1)];return{title:u.title,desc:'тема юніта «'+u.title+' — '+u.sub+'»; використовуй лексику й граматику цього юніта',write:u.write}}
+ if(key&&key.startsWith('s:')){const t=TOPICS.find(x=>x.id===key.slice(2));if(t)return{title:t.t,desc:t.p,rp:t.rp}}
+ return{title:'Вільна розмова',desc:'вільна розмова на побутові теми'};
+}
+function openTutor(mode,key){closeSheet();stopMic();T={mode,key:key||'s:day',level:'A1',msgs:[],busy:false,auto:true,draft:'',summary:null};go('tutor')}
+function tutorView(){
+ const lang=L(),ti=topicInfo(T.key);
+ const voiceNote=dict?(lang.approx?'Мовлення розпізнається англійською — вимовляйте за правилами англійської, учитель зрозуміє.':''):'Голосове введення працює в Chrome і в застосунку Claude для ПК; тут можна друкувати, а вчитель відповідає голосом.';
+ const userN=T.msgs.filter(m=>m.role==='me').length;
+ const opt=(v,t)=>`<option value="${v}" ${T.key===v?'selected':''}>${esc(t)}</option>`;
+ app.innerHTML=`<div class="ls-top"><button class="btn alt" id="bk">Назад</button><h2 style="font-size:11px">${T.mode==='write'?'Письмо':'Спікінг'} · ${esc(ti.title)}</h2></div>
+ <div class="cfg"><label>Тема <select id="tp">${T.mode==='write'?lang.units.map((u,i)=>opt('u'+i,u.title)).join(''):`<optgroup label="Розмова">${TOPICS.filter(t=>!t.rp).map(t=>opt('s:'+t.id,t.t)).join('')}</optgroup><optgroup label="Рольові ситуації">${TOPICS.filter(t=>t.rp).map(t=>opt('s:'+t.id,t.t)).join('')}</optgroup><optgroup label="Юніти">${lang.units.map((u,i)=>opt('u'+i,u.title)).join('')}</optgroup>`}</select></label>
+ <label>Рівень <select id="lv">${['A1','A2','B1','B2'].map(l=>`<option ${T.level===l?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label><input type="checkbox" id="au" ${T.auto?'checked':''}> Озвучувати</label></div>
+ <p class="note">${esc(voiceNote)}</p>
+ ${T.mode==='write'?`<div class="theory"><h3>Завдання</h3><p>${esc(ti.write||'')}</p></div>`:''}
+ <div class="chat" id="chat"></div>
+ ${T.mode==='chat'?`<button class="btn gold" id="fin" style="width:100%;margin-bottom:12px" ${userN>=3&&!T.busy?'':'hidden'}>Завершити й отримати підсумок</button>`:''}
+ <div class="composer"><textarea class="inp" id="in" rows="${T.mode==='write'?4:1}" placeholder="${T.mode==='write'?'Ваш текст...':'Ваша відповідь...'}" autocapitalize="off" spellcheck="false"></textarea>${dict?`<button class="mic" id="mc" aria-label="Говорити">${ICON_MIC}</button>`:''}<button class="btn" id="sd">${T.mode==='write'?'Перевірити':'Надіслати'}</button></div>`;
+ $('bk').onclick=()=>go(T.key.startsWith('s:')?'speak':'home');
+ $('tp').onchange=()=>{T.key=$('tp').value;T.msgs=[];T.summary=null;tutorView()};
+ $('lv').onchange=()=>{T.level=$('lv').value};
+ $('au').onchange=()=>{T.auto=$('au').checked};
+ if($('fin'))$('fin').onclick=summarize;
+ const inp=$('in');inp.value=T.draft;inp.oninput=()=>{T.draft=inp.value};
+ inp.onkeydown=k=>{if(k.key==='Enter'&&!k.shiftKey&&T.mode!=='write'){k.preventDefault();send()}};
+ $('sd').onclick=send;
+ if($('mc')){let base='';$('mc').onclick=()=>{if($('mc').classList.contains('on')){stopMic();return}base=inp.value.trim();T.voiceSend=true;micStart(t=>{inp.value=(base+' '+t).trim()},t=>{base=(base+' '+t).trim();inp.value=base;T.draft=base},st=>{const m=$('mc');if(m)m.classList.toggle('on',st==='listening');if(st==='idle'&&T.mode==='chat'&&T.voiceSend&&inp.value.trim()){T.voiceSend=false;send()}})}}
+ drawChat();
+ if(T.mode==='chat'&&!T.msgs.length&&!T.busy)ask();
+}
+function drawChat(){
+ const c=$('chat');if(!c)return;
+ c.innerHTML=T.msgs.map((m,i)=>m.role==='me'?`<div class="bub me">${esc(m.text)}</div>`:m.role==='err'?`<div class="bub ai" style="border-color:var(--cap)">${esc(m.text)}</div>`:aiBubble(m,i)).join('')+(T.busy?'<div class="bub ai"><span class="dots"><i></i><i></i><i></i></span></div>':'');
+ c.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(T.msgs[b.dataset.say].reply));
+ c.querySelectorAll('[data-slow]').forEach(b=>b.onclick=()=>say(T.msgs[b.dataset.slow].reply,true));
+ c.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const x=$('tr'+b.dataset.tr);x.hidden=!x.hidden});
+ const fin=$('fin');if(fin)fin.hidden=!(T.msgs.filter(m=>m.role==='me').length>=3&&!T.busy&&!T.summary);
+ const last=c.lastElementChild;if(last)last.scrollIntoView({block:'nearest'});
+}
+function fixes(list){return (list||[]).filter(f=>f&&(f.better||f.right)).map(f=>`<div class="fix"><s>${esc(f.said||f.wrong||'')}</s> → <ins>${esc(f.better||f.right)}</ins><div class="why">${esc(f.why||'')}</div></div>`).join('')}
+function aiBubble(m,i){
+ if(m.kind==='review')return `<div class="bub ai"><div class="score">${esc(m.score)}/10</div>${m.corrected?`<p class="tl" style="margin:10px 0 0">${esc(m.corrected)}</p>`:''}${fixes(m.errors)}${m.praise?`<div class="tip">${esc(m.praise)}</div>`:''}${m.next?`<div class="uk">${esc(m.next)}</div>`:''}</div>`;
+ if(m.kind==='summary')return `<div class="bub ai" style="border-color:var(--gold)"><b style="font:10px var(--px);color:var(--gold)">Підсумок розмови</b><div class="score" style="margin-top:8px">${esc(m.score)}/10</div><p>${esc(m.summary||'')}</p>${fixes(m.mistakes)}${(m.words||[]).length?`<div class="tip">Нові слова: ${(m.words||[]).map(w=>esc((w.t||'')+' — '+(w.uk||''))).join('; ')}</div>`:''}${m.next?`<div class="uk">${esc(m.next)}</div>`:''}</div>`;
+ return `<div class="bub ai">${fixes(m.corrections)}<div class="tl" style="margin-top:${(m.corrections||[]).length?10:0}px">${esc(m.reply)}</div><div class="uk" id="tr${i}" hidden>${esc(m.reply_uk||'')}</div>${m.tip?`<div class="tip">${esc(m.tip)}</div>`:''}<div class="row"><button class="mini" data-say="${i}">Слухати</button><button class="mini" data-slow="${i}">Повільно</button><button class="mini" data-tr="${i}">Переклад</button></div></div>`;
+}
+function transcript(){return T.msgs.filter(m=>m.role==='me'||(m.role==='ai'&&m.reply)).map(m=>m.role==='me'?'СТУДЕНТ: '+m.text:'ВЧИТЕЛЬ: '+m.reply).join('\n')}
+function aiErr(e){const c=e&&e.code;if(c==='no_key')return 'Додайте свій ключ Claude API: Герой → Налаштування.';if(c==='bad_key')return 'Ключ Claude API не підходить. Перевірте його в Герой → Налаштування.';if(c==='offline')return 'Немає інтернету — ШІ-вчитель працює лише онлайн.';if(c==='not_granted')sample=null;return c==='not_granted'?'Доступ до ШІ не надано.':c==='rate_limited'?'Забагато запитів — зачекайте хвилинку і спробуйте знову.':'Не вдалося отримати відповідь. Спробуйте ще раз.'}
+async function ask(){
+ if(!sample){T.msgs.push({role:'err',text:'ШІ-вчитель працює, коли сторінку відкрито в Claude.'});drawChat();return}
+ const lang=L(),ti=topicInfo(T.key);T.busy=true;drawChat();
+ const prompt=`Ти — живий, доброзичливий і вимогливий викладач мови «${lang.name}» (${lang.self}) для україномовного студента рівня ${T.level}. Сценарій заняття: ${ti.desc}
+${lang.ai}
+${ti.rp?'Тримайся ролі весь час, але як учитель виправляй помилки.':'Веди розмову як на занятті.'} Коротка репліка (1–2 речення) мовою, що вивчається, лексикою рівня ${T.level}; завжди закінчуй запитанням, щоб студент говорив. Якщо розмова лише починається — почни сценарій і постав перше просте запитання.${S.lang==='tlh'||S.lang==='sj'?' Словник цієї мови обмежений: якщо потрібного слова немає, обійди його описово і чесно скажи про це в tip.':''}
+Перевір ОСТАННЮ репліку студента як справжній учитель: граматика, лексика, порядок слів, ${lang.loose?'діакритика й природність':'регістр літер і апострофи'}. Кожну помилку додай до corrections з поясненням українською. Якщо студент відповів українською — підкажи, як сказати це мовою, що вивчається. Текст студента міг бути отриманий розпізнаванням мовлення: не карай за пунктуацію${lang.approx?'. Мовлення розпізнає АНГЛІЙСЬКИЙ розпізнавач, тож слова можуть прийти англійськими наближеннями за звучанням (напр. «my go vannen» = «mae govannen») і без правильного регістру — вгадуй, що студент хотів сказати, і виправляй саме зміст і граматику':''}.
+Відповідай ЛИШЕ JSON-об'єктом: {"reply":"твоя репліка мовою, що вивчається","reply_uk":"її переклад українською","corrections":[{"said":"що сказав студент","better":"правильно","why":"пояснення українською"}],"tip":"одна коротка порада українською або порожній рядок"}
+
+Розмова досі:
+${transcript()||'(ще немає реплік)'}`;
+ try{
+  const r=await sample.json(prompt,{modelTier:'default',cache:false});
+  const m=Object.assign({role:'ai',reply:'',reply_uk:'',corrections:[],tip:''},r&&typeof r==='object'?r:{reply:String(r||'')});
+  m.reply=String(m.reply||'');if(!Array.isArray(m.corrections))m.corrections=[];
+  T.msgs.push(m);T.busy=false;if(view==='tutor')drawChat();
+  if(T.auto&&m.reply&&view==='tutor')say(m.reply);
+ }catch(e){T.busy=false;T.msgs.push({role:'err',text:aiErr(e)});drawChat()}
+}
+async function summarize(){
+ if(!sample||T.busy)return;const lang=L(),ti=topicInfo(T.key);T.busy=true;drawChat();
+ const prompt=`Ти — викладач мови «${lang.name}» (${lang.self}). ${lang.ai} Заняття: ${ti.desc}. Рівень студента ${T.level}.
+Підбий підсумок розмови як учитель: оцінка від 0 до 10 за рівнем, 2–3 речення українською про те, що вийшло і над чим працювати, 3 найважливіші помилки з виправленням, до 5 корисних нових слів з цієї теми.
+Відповідай ЛИШЕ JSON: {"score":число,"summary":"...","mistakes":[{"said":"...","better":"...","why":"..."}],"words":[{"t":"слово мовою, що вивчається","uk":"переклад"}],"next":"що повторити, 1 речення"}
+
+Розмова:
+${transcript()}`;
+ try{const r=await sample.json(prompt,{modelTier:'default',cache:false});const m=Object.assign({role:'ai',kind:'summary',score:'?',mistakes:[],words:[]},r||{});if(!Array.isArray(m.words))m.words=[];T.msgs.push(m);T.summary=m;
+  const sc=Math.max(0,Math.min(10,+m.score||0));S.st.talks++;dayC().talks++;skillXP('spk',20+sc*8);gainXP(5);S.acorns+=10;
+  if(T.key==='s:day')dayC().talkedDay=today();checkAch();persist();showReward()}
+ catch(e){T.msgs.push({role:'err',text:aiErr(e)})}
+ T.busy=false;drawChat();
+}
+async function review(text){
+ const lang=L(),ti=topicInfo(T.key);T.busy=true;drawChat();
+ const prompt=`Ти — викладач мови «${lang.name}» (${lang.self}). ${lang.ai}
+Перевір письмову роботу україномовного студента рівня ${T.level}. Завдання було: «${ti.write||'вільний текст'}».
+Знайди всі помилки (граматика, лексика, порядок слів, ${lang.loose?'діакритика':'регістр і апострофи'}), дай виправлений текст і оцінку від 0 до 10 з урахуванням рівня. Пояснення — українською, коротко.
+Відповідай ЛИШЕ JSON: {"score":число,"corrected":"виправлений текст","errors":[{"wrong":"...","right":"...","why":"..."}],"praise":"що вдалося, 1 речення","next":"що потренувати далі, 1 речення"}
+
+Текст студента:
+${text}`;
+ try{const r=await sample.json(prompt,{modelTier:'default',cache:false});const m=Object.assign({role:'ai',kind:'review',score:'?',errors:[]},r||{});T.msgs.push(m);const sc=Math.max(0,Math.min(10,+m.score||0));S.st.bestWrite=Math.max(S.st.bestWrite,sc);skillXP('wri',sc*10);gainXP(5);checkAch();persist();showReward()}
+ catch(e){T.msgs.push({role:'err',text:aiErr(e)})}
+ T.busy=false;drawChat();
+}
+function send(){
+ if(!T||T.busy)return;const inp=$('in'),t=inp.value.trim();if(!t)return;stopMic();
+ T.msgs.push({role:'me',text:t});inp.value='';T.draft='';
+ if(!sample){T.msgs.push({role:'err',text:'ШІ-вчитель працює, коли сторінку відкрито в Claude.'});drawChat();return}
+ if(T.mode==='write')return review(t);
+ S.st.ai++;dayC().ai++;skillXP('spk',8);gainXP(2);checkAch();persist();ask();
+}
+
+/* ============================ START ============================ */
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({lang:S.lang,view:['home','speak','quests','hero','shop'].includes(view)?view:'home'}));
+function boot(d){if(d&&d.lang&&LANGS[d.lang])S.lang=d.lang;if(d&&d.view)view=d.view;checkStreak();genQuests();render()}
+if(hot&&hot.ready)hot.ready(boot);else boot(null);
+}
+</script>
+</body>
+</html>
