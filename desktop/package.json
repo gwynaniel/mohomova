@@ -1,0 +1,35 @@
+{
+  "name": "mohomova",
+  "productName": "Mohomova",
+  "version": "1.0.0",
+  "description": "Мохомова — вивчення мов з піксельним світом",
+  "author": "Astrodwarf",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "ua.astrodwarf.mohomova",
+    "productName": "Mohomova",
+    "files": ["main.js", "preload.js", "icon.png", "www/**/*"],
+    "win": {
+      "target": [
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "icon.png"
+    },
+    "portable": { "artifactName": "Mohomova-portable.exe" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Mohomova-Setup.exe",
+      "shortcutName": "Мохомова"
+    }
+  }
+}
