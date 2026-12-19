@@ -145,7 +145,8 @@ function Items.totalLvl(skills: { [string]: number }): number
 	for _, k in Items.SK_ORDER do
 		t += Items.lvl(skills[k] or 0)
 	end
-	return t
+	-- кожна навичка починається з 1, тож новачок має загальний рівень 1
+	return t - (#Items.SK_ORDER - 1)
 end
 
 return Items
