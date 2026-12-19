@@ -157,7 +157,7 @@ struct MohoWidgetView: View {
                     .contentTransition(.numericText())
             }
             Text(msg)
-                .font(.custom("PixelifySans-Regular", size: 16))
+                .font(.custom("Nunito-ExtraBold", size: 16))
                 .foregroundColor(msgColor)
                 .lineLimit(1).minimumScaleFactor(0.7)
             GeometryReader { g in
@@ -168,7 +168,7 @@ struct MohoWidgetView: View {
             }.frame(height: 8)
             if family != .systemSmall {
                 Text("Сьогодні \(entry.todayXp) з \(entry.goal) XP")
-                    .font(.custom("PixelifySans-Regular", size: 13))
+                    .font(.custom("Nunito-ExtraBold", size: 13))
                     .foregroundColor(Color(hex: 0xA6B68B))
             }
             PixelArt(cols: 32, rows: 16, px: mushrooms(entry.state)).frame(maxWidth: .infinity, maxHeight: .infinity)

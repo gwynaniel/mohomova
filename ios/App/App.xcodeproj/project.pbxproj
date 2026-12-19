@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1E0EF8E1FB90F8F094EFE1DA /* WidgetBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F298D4C5FE0AEEC411653617 /* WidgetBridgePlugin.swift */; };
-		1EB48807B80809754A5F40FA /* pixelify.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 184612B0C6007011787FF1CB /* pixelify.ttf */; };
+		1EB48807B80809754A5F40FA /* nunito.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 184612B0C6007011787FF1CB /* nunito.ttf */; };
 		1FADBAF0ADEBE07D00C02CD2 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 66DE735643095B110513AE41 /* Foundation.framework */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		31A78478E4CF77966CC3E772 /* MohoBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0894B4854AAEBB0AC69EB52C /* MohoBridgeViewController.swift */; };
@@ -53,7 +53,7 @@
 /* Begin PBXFileReference section */
 		0894B4854AAEBB0AC69EB52C /* MohoBridgeViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MohoBridgeViewController.swift; sourceTree = "<group>"; };
 		0DC5734100EE6DD2FD9BDEA2 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		184612B0C6007011787FF1CB /* pixelify.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = pixelify.ttf; sourceTree = "<group>"; };
+		184612B0C6007011787FF1CB /* nunito.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = nunito.ttf; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -154,7 +154,7 @@
 			children = (
 				B964F2FB89D0841B7E3802CA /* MohoWidget.swift */,
 				C12932261B1AEAC813F1CD0F /* press.ttf */,
-				184612B0C6007011787FF1CB /* pixelify.ttf */,
+				184612B0C6007011787FF1CB /* nunito.ttf */,
 				0DC5734100EE6DD2FD9BDEA2 /* Info.plist */,
 				B4CFAF84F445C377A8960D3E /* MohoWidget.entitlements */,
 			);
@@ -260,7 +260,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				647765B73BA31577A73D6746 /* press.ttf in Resources */,
-				1EB48807B80809754A5F40FA /* pixelify.ttf in Resources */,
+				1EB48807B80809754A5F40FA /* nunito.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

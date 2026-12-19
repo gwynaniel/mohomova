@@ -28,7 +28,7 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string>press.ttf</string>
-		<string>pixelify.ttf</string>
+		<string>nunito.ttf</string>
 	</array>
 </dict>
 </plist>

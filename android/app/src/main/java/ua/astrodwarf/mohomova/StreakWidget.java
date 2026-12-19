@@ -131,7 +131,7 @@ public class StreakWidget extends AppWidgetProvider {
 
         // число стріку
         Typeface press = font(ctx, R.font.press, Typeface.MONOSPACE);
-        Typeface pix = font(ctx, R.font.pixelify, Typeface.DEFAULT_BOLD);
+        Typeface pix = font(ctx, R.font.nunito, Typeface.DEFAULT_BOLD);
         Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
         t.setTypeface(press);
         t.setColor(Color.parseColor("#eef3dc"));
@@ -142,7 +142,7 @@ public class StreakWidget extends AppWidgetProvider {
 
         // статус
         t.setTypeface(pix);
-        t.setTextSize(36);
+        t.setTextSize(34);
         String msg;
         if (state == DONE) { msg = "Ціль виконано"; t.setColor(Color.parseColor("#c3d98a")); }
         else if (state == AT_RISK) { msg = "Збережи стрік!"; t.setColor(Color.parseColor("#ff9d84")); }
