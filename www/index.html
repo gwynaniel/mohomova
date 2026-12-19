@@ -9,6 +9,7 @@
 <script>try{const u=(JSON.parse(localStorage.getItem('mohomova-v1')||'{}').ui)||{};if(u.font&&u.font!=='std')document.documentElement.dataset.font=u.font;if(u.size&&u.size!=='m')document.documentElement.dataset.size=u.size}catch(e){}</script>
 <script src="native.js"></script>
 <script src="levels.js"></script>
+<script src="avatar.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#16210e;--bg2:#1e2c14;--card:#283a1d;--line:#3e5a2a;--ink:#eef3dc;--mute:#a6b68b;--moss:#86ad52;--mossd:#4a6b2a;--lichen:#c3d98a;--cap:#d4573b;--capd:#8c3221;--gold:#ecd062;--px:'Nunito',system-ui,sans-serif;--tx:'Nunito',system-ui,sans-serif;--ls:0;--ws:0;--lh:1.5}
 :root[data-font=dys]{--px:'Andika',system-ui,sans-serif;--tx:'Andika',system-ui,sans-serif;--ls:.035em;--ws:.14em;--lh:1.7}
@@ -53,7 +54,7 @@ nav.nv button[aria-current=true]{color:var(--lichen);border-color:var(--line);ba
   <span class="stat acorn" title="Жолуді"><i></i><b id="acorns">0</b></span>
   <span class="stat" title="Загальний рівень"><i></i>Рів. <b id="tl">5</b></span>
 </div>
-<nav class="nv" id="nav"><button data-v="home">Стежка</button><button data-v="speak">Спікінг</button><button data-v="quests">Квести</button><button data-v="hero">Герой</button><button data-v="shop">Крамниця</button></nav>
+<nav class="nv" id="nav"><button data-v="home">Стежка</button><button data-v="speak">Спікінг</button><button data-v="quests">Квести</button><button data-v="hero">Профіль</button><button data-v="shop">Крамниця</button></nav>
 </header>
 
 <style>
@@ -70,6 +71,9 @@ main{padding-bottom:140px}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 .path{display:grid;gap:4px;margin:26px 0 10px;position:relative}
 .lvh{font:800 17px var(--px);color:var(--gold);margin:22px 0 6px;padding:8px 12px;border-left:6px solid var(--gold);background:var(--bg2)}.lvh.dim,.node.dim{opacity:.55}
+.avbig{width:min(220px,46vw);height:auto;aspect-ratio:1;image-rendering:pixelated;border:4px solid var(--line);flex:none}
+.idles{display:flex;flex-wrap:wrap;gap:8px}.idles .btn{font-size:14px;padding:10px 12px}.idles .btn small{display:block;font:600 12px var(--tx);opacity:.85;margin-top:2px}
+.swc{width:44px;height:44px;border:3px solid var(--line);cursor:pointer;padding:0}.swc.on{outline:3px solid var(--gold);outline-offset:2px}
 .node{display:flex;align-items:center;gap:14px;background:none;border:0;padding:6px;text-align:left}
 .node:nth-child(4n+2){margin-left:18%}.node:nth-child(4n+3){margin-left:34%}.node:nth-child(4n+4){margin-left:18%}
 .orb{flex:none;width:74px;height:70px;display:grid;place-items:center;font:800 23px var(--px);background:var(--moss);color:#132009;box-shadow:0 6px 0 var(--mossd),inset -6px -6px 0 rgba(0,0,0,.18);clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
@@ -427,7 +431,7 @@ const KEY='mohomova-v1';
 const SK={lex:'Лексика',aud:'Аудіювання',gram:'Граматика',wri:'Письмо',spk:'Мовлення'};
 const TYPE_SK={pick:'lex',match:'lex',listen_pick:'aud',listen_type:'aud',fill:'gram',build:'wri',build_uk:'wri',write:'wri',speak:'spk'};
 const BOSS={en:{n:'Дракон Неправильних Дієслів',c:['#6b3a8a','#3d1f52']},ro:{n:'Стригой Діакритики',c:['#9aa08a','#5e6452']},sj:{n:'Болотяний троль Мутацій',c:['#4d6b3a','#2c4419']},tlh:{n:'Тарг-берсерк',c:['#8a4a2b','#5a2a16']}};
-const DEF={lang:'en',xp:0,skills:{lex:0,aud:0,gram:0,wri:0,spk:0},acorns:0,goal:20,days:{},met:{},frozen:{},streak:0,best:0,freezes:0,lastGoal:'',done:{},miss:{},used:{},st:{lessons:0,correct:0,ai:0,perfect:0,raids:0,bestWrite:0,talks:0},ach:{},inv:[],eq:{},q:null,wk:null,day:null,ui:{font:'std',size:'m'},start:{}};
+const DEF={lang:'en',xp:0,skills:{lex:0,aud:0,gram:0,wri:0,spk:0},acorns:0,goal:20,days:{},met:{},frozen:{},streak:0,best:0,freezes:0,lastGoal:'',done:{},miss:{},used:{},st:{lessons:0,correct:0,ai:0,perfect:0,raids:0,bestWrite:0,talks:0,quests:0,weeks:0},ach:{},inv:[],eq:{},q:null,wk:null,day:null,ui:{font:'std',size:'m'},start:{},av:null,idle:'breathe',idles:['breathe']};
 let S;
 function loadS(r){r=r||{};S=Object.assign(JSON.parse(JSON.stringify(DEF)),r);S.skills=Object.assign({},DEF.skills,r.skills||{});S.st=Object.assign({},DEF.st,r.st||{});S.ui=Object.assign({},DEF.ui,r.ui||{});S.start=Object.assign({},r.start||{});if(!LANGS[S.lang])S.lang='en'}
 loadS(null);
@@ -491,7 +495,7 @@ function skillXP(sk,n){const b=lvl(S.skills[sk]);S.skills[sk]+=n;const a=lvl(S.s
 
 /* ============================ ITEMS ============================ */
 const RAR=['Звичайний','Рідкісний','Епічний','Легендарний'],RCOL=['#a6b68b','#6fb3b8','#c98be0','#ecd062'];
-const SLOTN={bg:'Тло',cape:'Плащ',body:'Тіло',head:'Голова',face:'Обличчя',held:'В руці',pet:'Компаньйон',use:'Витратне'};
+const SLOTN={aura:'Аура',bg:'Тло',cape:'Плащ',body:'Тіло',head:'Голова',face:'Обличчя',held:'В руці',pet:'Компаньйон',use:'Витратне'};
 const IT={
  i_acorncap:{n:'Шапка з жолудя',s:'head',sh:'acorn',c:['#8a5a2b','#5a3a1a'],r:0},
  i_mossscarf:{n:'Шарф з моху',s:'body',sh:'scarf',c:['#5e8436','#c3d98a'],r:0},
@@ -507,7 +511,7 @@ const IT={
  i_owl:{n:'Сова-співрозмовниця',s:'pet',sh:'owl',c:['#8a6a44','#ecd062'],r:2},
  i_quill:{n:'Перо ворона',s:'held',sh:'quill',c:['#2a2a33','#e9dfc4'],r:1},
  i_trollfang:{n:'Ікло троля',s:'held',sh:'fang',c:['#e9dfc4','#bfae8c'],r:1},
- i_glade:{n:'Тло: Грибна галявина',s:'bg',sh:'glade',c:['#1f3a2a','#3d6624'],r:1},
+ i_glade:{n:'Аура: Грибні спори',s:'aura',sh:'aura',c:['#c3d98a','#86ad52'],r:1},
  i_chatterbox:{n:'Плащ балакуна',s:'cape',sh:'cape',c:['#8c3221','#ecd062'],r:2},
  l_book:{n:'Книжка-гриб',s:'held',sh:'book',c:['#8c3221','#e9dfc4'],r:0},
  l_libhood:{n:'Каптур бібліотекаря',s:'head',sh:'hood',c:['#3e5a2a','#c3d98a'],r:1},
@@ -522,19 +526,21 @@ const IT={
  s_amanita:{n:'Капелюх-мухомор',s:'head',sh:'mush',c:['#d4573b','#f6eedc'],r:1,price:120},
  s_lichen:{n:'Плащ з лишайнику',s:'cape',sh:'cape',c:['#9aa86a','#5e6b3a'],r:0,price:150},
  s_barkvest:{n:'Жилет з кори',s:'body',sh:'vest',c:['#6b4f2e','#3d2a16'],r:0,price:200},
- s_swamp:{n:'Тло: Нічне болото',s:'bg',sh:'swamp',c:['#0f1a14','#ecd062'],r:1,price:250},
+ s_swamp:{n:'Аура: Болотяні світлячки',s:'aura',sh:'aura',c:['#ecd062','#f6eedc'],r:1,price:250},
+ p_cat:{n:'Кіт-моховик',s:'pet',sh:'cat',c:['#7a7a7a','#86ad52'],r:1,price:350},
+ p_shroom:{n:'Грибочок',s:'pet',sh:'shroom',c:['#d4573b','#f6eedc'],r:2},
  s_snail:{n:'Равлик-компаньйон',s:'pet',sh:'snail',c:['#b07a3a','#e9dfc4'],r:1,price:300},
  s_beret:{n:'Берет з моху',s:'head',sh:'acorn',c:['#4a6b2a','#86ad52'],r:0,price:90},
  s_freeze:{n:'Мохова заморозка',s:'use',sh:'ice',c:['#6fb3b8','#e9f6f8'],r:1,price:50,d:'Рятує стрік, якщо ви пропустите день. До 2 шт.'},
  r_beetle:{n:'Шолом з панцира жука',s:'head',sh:'helm',c:['#2f5a4a','#86c0a0'],r:1},
  r_amber:{n:'Бурштиновий ліхтар',s:'held',sh:'lantern',c:['#3d2a16','#e89a2a'],r:1},
  r_moss:{n:'Мохові обладунки',s:'body',sh:'armor',c:['#4a6b2a','#c3d98a'],r:1},
- r_cave:{n:'Тло: Печера тролів',s:'bg',sh:'cave',c:['#1a1a22','#4a4a5a'],r:2},
+ r_cave:{n:'Аура: Печерний пил',s:'aura',sh:'aura',c:['#8a8aa0','#d0d0e8'],r:2},
  r_toad:{n:'Жаба-фамільяр',s:'pet',sh:'frog',c:['#6b3a8a','#ecd062'],r:2},
  r_goldcrown:{n:'Корона Боса',s:'head',sh:'crown',c:['#ecd062','#d4573b'],r:3}
 };
 const LVLIT=[{sk:'lex',l:5,id:'l_book'},{sk:'lex',l:15,id:'l_libhood'},{sk:'aud',l:5,id:'l_shell'},{sk:'aud',l:15,id:'l_moon'},{sk:'gram',l:5,id:'l_specs'},{sk:'gram',l:15,id:'l_robe'},{sk:'wri',l:5,id:'l_inkquill'},{sk:'wri',l:15,id:'l_scribe'},{sk:'spk',l:5,id:'l_horn'},{sk:'spk',l:15,id:'l_frog'}];
-const SHOP=['s_freeze','s_beret','s_amanita','s_lichen','s_barkvest','s_swamp','s_snail'];
+const SHOP=['s_freeze','s_beret','s_amanita','s_lichen','s_barkvest','s_swamp','s_snail','p_cat'];
 const RAID=['r_beetle','r_amber','r_moss','r_cave','r_toad','r_goldcrown'];
 function giveItem(id){if(S.inv.includes(id))return;S.inv.push(id);const it=IT[id];if(!S.eq[it.s])S.eq[it.s]=id;reward('Новий предмет!',it.n+' · '+RAR[it.r],id)}
 function rollChest(tier){
@@ -564,9 +570,12 @@ const ACH=[
  {id:'writer',n:'Перо майстра',d:'Отримайте 9+ балів за письмо',t:()=>S.st.bestWrite>=9,it:'i_quill'},
  {id:'raid',n:'Мисливець на тролів',d:'Переможіть першого боса',t:()=>S.st.raids>=1,it:'i_trollfang'},
  {id:'tl25',n:'Мохова слава',d:'Загальний рівень 25',t:()=>totalLvl()>=25,it:'i_glade'},
- {id:'c100',n:'Сотня влучань',d:'100 правильних відповідей · +100 жолудів',t:()=>S.st.correct>=100,ac:100}
+ {id:'c100',n:'Сотня влучань',d:'100 правильних відповідей · +100 жолудів',t:()=>S.st.correct>=100,ac:100},
+ {id:'q10',n:'Збирач контрактів',d:'Виконайте 10 контрактів',t:()=>S.st.quests>=10,it:'p_shroom'}
 ];
-function checkAch(){for(const a of ACH){if(S.ach[a.id]||!a.t())continue;S.ach[a.id]=today();S.acorns+=25+(a.ac||0);reward('Ачівка: '+a.n,a.d+' · +'+(25+(a.ac||0))+' жолудів',null,'ach');if(a.it)giveItem(a.it)}}
+const IDLE_T={breathe:()=>true,wave:()=>totalLvl()>=10,read:()=>S.st.quests>=5,hop:()=>totalLvl()>=20,dance:()=>S.st.quests>=15,sleep:()=>S.st.weeks>=1,magic:()=>S.st.raids>=1,float:()=>totalLvl()>=30};
+function checkIdles(){if(!window.MohoAvatar)return;S.idles=S.idles||['breathe'];for(const i of MohoAvatar.IDLES){if(!S.idles.includes(i.id)&&IDLE_T[i.id]()){S.idles.push(i.id);reward('Нова idle-анімація!',i.n+' — оберіть її в «Моєму профілі»',null,'idle')}}}
+function checkAch(){checkIdles();for(const a of ACH){if(S.ach[a.id]||!a.t())continue;S.ach[a.id]=today();S.acorns+=25+(a.ac||0);reward('Ачівка: '+a.n,a.d+' · +'+(25+(a.ac||0))+' жолудів',null,'ach');if(a.it)giveItem(a.it)}}
 
 /* ============================ QUESTS ============================ */
 function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h||1}
@@ -587,7 +596,7 @@ function genQuests(force){
  persist();
 }
 function qprog(q){const d=dayC();return Math.min(q.n,q.t==='skill'?d.correct[q.sk]:d[q.t]||0)}
-function claim(i){const q=S.q.list[i];if(q.claimed||qprog(q)<q.n)return;q.claimed=true;S.acorns+=q.ac;skillXP(q.sk,q.sxp);reward('Контракт виконано','+'+q.ac+' жолудів · +'+q.sxp+' XP '+SK[q.sk],null);if(S.q.list.every(x=>x.claimed)&&!S.q.bonus){S.q.bonus=true;rollChest(0)}checkAch();persist();render()}
+function claim(i){const q=S.q.list[i];if(q.claimed||qprog(q)<q.n)return;q.claimed=true;S.st.quests=(S.st.quests||0)+1;S.acorns+=q.ac;skillXP(q.sk,q.sxp);reward('Контракт виконано','+'+q.ac+' жолудів · +'+q.sxp+' XP '+SK[q.sk],null);if(S.q.list.every(x=>x.claimed)&&!S.q.bonus){S.q.bonus=true;rollChest(0)}checkAch();persist();render()}
 function wk(){const k=weekKey();if(!S.wk||S.wk.key!==k)S.wk={key:k,lessons:0,claimed:false};return S.wk}
 
 /* ============================ PLATFORM ============================ */
@@ -688,14 +697,8 @@ function avatar(cv,eq,scale){cv.width=24;cv.height=24;const x=cv.getContext('2d'
  if(g('bg'))drawBg(x,g('bg'));else{P(x,'#0f170a',0,0,24,24);P(x,'#1e2c14',0,21,24,3)}
  if(g('cape'))drawItem(x,g('cape'));goblin(x,false);
  ['body','face','head','held','pet'].forEach(s=>{if(g(s))drawItem(x,g(s))});}
-function icon(cv,id){cv.width=24;cv.height=24;const x=cv.getContext('2d');const it=IT[id];
- if(it.s==='bg'){drawBg(x,it);goblin(x,true);return}
- P(x,'#0f170a',0,0,24,24);if(it.s==='use'){drawItem(x,it);return}
- if(it.s==='cape')drawItem(x,it);goblin(x,true);if(it.s!=='cape')drawItem(x,it)}
-function boss(cv,lang){cv.width=32;cv.height=24;const x=cv.getContext('2d');const [a,b]=BOSS[lang].c;P(x,'#0f170a',0,0,32,24);
- P(x,b,8,4,16,18);P(x,a,9,3,14,17);P(x,a,6,10,3,8);P(x,a,23,10,3,8);P(x,b,10,20,4,4);P(x,b,18,20,4,4);
- P(x,'#ecd062',12,8,3,2);P(x,'#ecd062',18,8,3,2);P(x,'#d4573b',13,8);P(x,'#d4573b',19,8);P(x,'#1a1208',12,13,9,3);P(x,'#f6eedc',13,13);P(x,'#f6eedc',19,13);P(x,'#f6eedc',16,15);
- if(lang==='en'){P(x,a,5,2,4,4);P(x,a,23,2,4,4)}else if(lang==='tlh'){for(let i=10;i<22;i+=2)P(x,b,i,3,1,2)}else if(lang==='ro'){P(x,'#3d1f52',8,2,16,2)}else{P(x,'#86ad52',9,3,14,2)}}
+function icon(cv,id){cv.width=44;cv.height=44;MohoAvatar.icon(cv.getContext('2d'),IT[id],0)}
+function eqItems(eq){const o={};for(const [sl,id] of Object.entries(eq||S.eq))if(id&&IT[id])o[sl]=IT[id];return o}
 function flameIcon(cv,on){cv.width=12;cv.height=12;const x=cv.getContext('2d');const c=on?['#d4573b','#ecd062']:['#3e5a2a','#4a6b2a'];P(x,c[0],4,1,2,2);P(x,c[0],3,3,5,3);P(x,c[0],2,5,8,5);P(x,c[0],3,10,6,1);P(x,c[1],5,6,2,4);P(x,c[1],4,8,4,2)}
 
 /* ============================ REWARDS ============================ */
@@ -715,7 +718,7 @@ function setNav(){document.querySelectorAll('#nav button').forEach(b=>b.setAttri
 function go(v){stopMic();stopSay();const f=$('foot');if(f)f.remove();view=v;render();window.scrollTo(0,0)}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('logo').onclick=()=>go('home');
-function render(){applyUi();setNav();stats();({home,speak:speakView,quests:questView,hero:heroView,shop:shopView,lesson:lessonView,theory:theoryView,tutor:tutorView}[view]||home)()}
+function render(){applyUi();setNav();stats();if(!S.av&&view!=='lesson'&&view!=='tutor')return creator(true);({home,speak:speakView,quests:questView,hero:heroView,shop:shopView,lesson:lessonView,theory:theoryView,tutor:tutorView}[view]||home)()}
 function curLvl(){const l=S.start[S.lang];return langLvls(S.lang).includes(l)?l:'A1'}
 function unitPct(u){return Math.min(1,(S.done[u.id]||0)/3)}
 function langLessons(k){return LANGS[k].units.reduce((a,u)=>a+(S.done[u.id]||0),0)}
@@ -797,20 +800,48 @@ function questView(){
  npc($('np'));boss($('bs'),S.lang);
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>claim(+b.dataset.c));
  $('rr').onclick=()=>{S.acorns-=10;genQuests(true);render()};
- $('wkc').onclick=()=>{w.claimed=true;rollChest(1);persist();render()};
+ $('wkc').onclick=()=>{w.claimed=true;S.st.weeks=(S.st.weeks||0)+1;rollChest(1);checkAch();persist();render()};
  $('rd').onclick=startRaid;showReward();
 }
 
+function creator(first){
+ view='create';setNav();const A=MohoAvatar;
+ const d=S.av?JSON.parse(JSON.stringify(S.av)):{name:'',sex:'f',skin:0,hair:0,hairCol:0,outfit:0,top:0};
+ const sw=(arr,key)=>arr.map((c,i)=>`<button class="swc ${d[key]===i?'on':''}" data-k="${key}" data-v="${i}" style="background:${c}" aria-label="${key} ${i+1}"></button>`).join('');
+ const opt=(names,key)=>names.map((n,i)=>`<button class="btn ${d[key]===i?'gold':'alt'}" data-k="${key}" data-v="${i}">${esc(n)}</button>`).join('');
+ function draw(){
+  app.innerHTML=`<section class="card"><h3>${first?'Створіть свого персонажа':'Вигляд персонажа'}</h3><div class="av"><canvas id="cvp" class="avbig"></canvas><div style="flex:1">
+  <p class="note">Ім\u2019я</p><input class="inp" id="avn" maxlength="18" value="${esc(d.name)}" placeholder="Як вас звати?" style="font-size:18px">
+  <p class="note">Стать</p><div class="cfg"><button class="btn ${d.sex==='f'?'gold':'alt'}" data-sex="f">Жіноча</button><button class="btn ${d.sex==='m'?'gold':'alt'}" data-sex="m">Чоловіча</button></div></div></div>
+  <p class="note">Зачіска</p><div class="cfg">${opt(A.HAIR[d.sex],'hair')}</div>
+  <p class="note">Колір волосся</p><div class="cfg">${sw(A.HAIRCOL,'hairCol')}</div>
+  <p class="note">Колір шкіри</p><div class="cfg">${sw(A.SKIN,'skin')}</div>
+  <p class="note">Базовий одяг</p><div class="cfg">${opt(A.OUTFITS,'outfit')}</div>
+  <p class="note">Колір одягу</p><div class="cfg">${sw(A.TOPCOL,'top')}</div>
+  <button class="btn gold" id="avok" style="width:100%;margin-top:18px">${first?'Почати навчання':'Зберегти'}</button>${first?'':'<button class="btn alt" id="avx" style="width:100%;margin-top:12px">Скасувати</button>'}</section>`;
+  MohoAvatar.animate($('cvp'),()=>({av:d,items:first?{}:eqItems(),idle:'breathe'}));
+  $('avn').oninput=()=>{d.name=$('avn').value};
+  app.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>{d.sex=b.dataset.sex;draw()});
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{d[b.dataset.k]=+b.dataset.v;draw()});
+  $('avok').onclick=()=>{d.name=($('avn').value||'').trim()||'Мандрівник';S.av=d;persist();first?home():go('hero')};
+  if($('avx'))$('avx').onclick=()=>go('hero');
+ }
+ draw();window.scrollTo(0,0);
+}
 function heroView(){
  const own=S.inv.filter(id=>IT[id]);
- app.innerHTML=`<section class="card"><div class="av"><canvas id="avc"></canvas><div><b style="font:800 17px var(--px);color:var(--lichen)">Загальний рівень ${totalLvl()}</b><p class="note">Жолуді: ${S.acorns} · XP: ${S.xp} · Найкращий стрік: ${S.best}</p><p class="note">Аватар-заготовка: предмети вдягаються на свої слоти, тож їх можна буде перенести на вашого власного персонажа.</p></div></div></section>
+ const A=MohoAvatar,av=S.av||{name:'',sex:'f',skin:0,hair:0,hairCol:0,outfit:0,top:0};S.idles=S.idles||['breathe'];
+ app.innerHTML=`<section class="card"><div class="av"><canvas id="avc" class="avbig"></canvas><div><b style="font:800 24px var(--px);color:var(--ink)">${esc(av.name||'Мандрівник')}</b><p style="margin:4px 0 0;font:800 17px var(--px);color:var(--lichen)">Загальний рівень ${totalLvl()}</p><p class="note">Жолуді: ${S.acorns} · XP: ${S.xp} · Найкращий стрік: ${S.best}</p><button class="btn alt" id="edav" style="margin-top:10px">Змінити вигляд</button></div></div>
+ <h3 style="margin-top:18px">Idle-анімація</h3><div class="idles">${A.IDLES.map(i=>{const on=S.idles.includes(i.id);return `<button class="btn ${S.idle===i.id?'gold':'alt'}" data-idle="${i.id}" ${on?'':'disabled'} title="${esc(i.d)}">${esc(i.n)}${on?'':`<small>${esc(i.d)}</small>`}</button>`}).join('')}</div></section>
  <section class="card"><h3>Навички</h3><div class="skills">${Object.keys(SK).map(k=>{const x=S.skills[k],l=lvl(x),a=XPT[l-1],b=XPT[l]||a+1;return `<div class="sk">${esc(SK[k])}<b>${l}</b><div class="prog"><b style="width:${l>=99?100:(x-a)/(b-a)*100}%"></b></div><small style="color:var(--mute);font-size:13px">${x} / ${b} XP</small></div>`}).join('')}</div></section>
  <section class="card"><h3>Спорядження · торкніться, щоб вдягти або зняти</h3>${own.length?`<div class="inv">${own.map(id=>`<button class="it" data-i="${id}" aria-pressed="${S.eq[IT[id].s]===id}"><canvas data-ic="${id}"></canvas>${esc(IT[id].n)}<small style="color:${RCOL[IT[id].r]}">${SLOTN[IT[id].s]}</small></button>`).join('')}</div>`:'<p class="note">Предметів ще немає — пройдіть урок, щоб отримати перший.</p>'}</section>
  <section class="card"><h3>Ачівки · ${Object.keys(S.ach).length}/${ACH.length}</h3>${ACH.map(a=>`<div class="ach ${S.ach[a.id]?'got':''}"><i></i><div><b>${esc(a.n)}</b><br><small>${esc(a.d)}${a.it?' · '+esc(IT[a.it].n):''}</small></div></div>`).join('')}</section>
  ${window.__moho?`<section class="card"><h3>Налаштування</h3><p class="note">Ключ Claude API (створюється на console.anthropic.com). Зберігається лише на цьому телефоні.</p><div class="cfg"><input class="inp" id="ak" type="password" autocomplete="off" placeholder="${window.__moho.hasKey()?'Ключ збережено — введіть новий, щоб замінити':'sk-ant-...'}" style="font-size:16px"><button class="btn" id="aks">Зберегти ключ</button>${window.__moho.hasKey()?'<button class="btn alt" id="akd">Видалити ключ</button>':''}</div><div class="cfg"><label>Модель <select id="md"><option value="claude-sonnet-5-5">Sonnet — розумніша</option><option value="claude-haiku-5-5">Haiku — дешевша</option></select></label><label>Нагадування <select id="rt">${[17,18,19,20,21,22].map(h=>`<option value="${h}">${h}:00</option>`).join('')}<option value="-1">вимкнено</option></select></label></div></section>`:''}
  <section class="card"><h3>Вигляд і читабельність</h3><p class="note">Шрифт</p><div class="cfg">${[['std','Звичайний (Nunito)'],['dys','Для дислексії (Andika)'],['od','OpenDyslexic для іноземних слів']].map(([k,t])=>`<button class="btn ${S.ui.font===k?'gold':'alt'}" data-uf="${k}">${t}</button>`).join('')}</div><p class="note">Розмір тексту</p><div class="cfg">${[['s','Менший'],['m','Звичайний'],['l','Більший'],['xl','Найбільший']].map(([k,t])=>`<button class="btn ${S.ui.size===k?'gold':'alt'}" data-us="${k}">${t}</button>`).join('')}</div><p style="margin:14px 0 0">Зразок: <span class="sample-tl" style="color:var(--gold)">Mae govannen · Bună ziua · nuqneH · Hello</span> — Раді зустрічі!</p><p class="note">Шрифти для дислексії мають виразніші форми літер, які важче сплутати, а також більші відступи між літерами, словами й рядками і без курсиву. OpenDyslexic підтримує лише латиницю, тож ним показуються слова мовою, яку вивчаєте, а українські написи — шрифтом Andika.</p></section>
  <section class="card"><h3>Предмети за рівні навичок</h3><div class="inv">${LVLIT.map(u=>`<div class="it ${S.inv.includes(u.id)?'':'lock'}"><canvas data-ic="${u.id}"></canvas>${esc(IT[u.id].n)}<small>${esc(SK[u.sk])} ${u.l}</small></div>`).join('')}</div></section>`;
- avatar($('avc'),S.eq);app.querySelectorAll('[data-ic]').forEach(c=>icon(c,c.dataset.ic));
+ MohoAvatar.animate($('avc'),()=>({av:S.av||av,items:eqItems(),idle:S.idle||'breathe'}));app.querySelectorAll('[data-ic]').forEach(c=>icon(c,c.dataset.ic));
+ $('edav').onclick=()=>creator(false);
+ app.querySelectorAll('[data-idle]').forEach(b=>b.onclick=()=>{S.idle=b.dataset.idle;persist();heroView()});
  app.querySelectorAll('[data-uf]').forEach(b=>b.onclick=()=>{S.ui.font=b.dataset.uf;persist();applyUi();heroView()});
  app.querySelectorAll('[data-us]').forEach(b=>b.onclick=()=>{S.ui.size=b.dataset.us;persist();applyUi();heroView()});
  if(window.__moho){const M=window.__moho;$('md').value=M.model();$('rt').value=String(M.remind());$('md').onchange=()=>M.setModel($('md').value);$('rt').onchange=()=>{M.setRemind(+$('rt').value);M.schedule(S)};$('aks').onclick=()=>{const v=$('ak').value.trim();if(!v)return;M.setKey(v);$('ak').value='';heroView()};if($('akd'))$('akd').onclick=()=>{M.setKey('');heroView()}}
