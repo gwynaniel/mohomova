@@ -175,7 +175,9 @@ main{padding-bottom:140px}
 .heard{font-size:20px;min-height:32px;color:var(--lichen);margin:14px 0}
 .foot{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg2);border-top:4px solid var(--line);padding:14px 0 calc(14px + env(safe-area-inset-bottom))}
 .foot .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.foot .msg{margin-right:auto;font-size:17px;flex:1 1 260px}
+.foot .msg{margin-right:auto;font-size:17px;flex:1 1 260px;max-height:42vh;overflow:auto}
+.diff{margin:6px 0 4px;line-height:1.9}.mk-lab{color:var(--mute);font-size:15px}.mk-bad{color:#ff9d84}.mk-ok{color:var(--lichen);font-weight:700}.mk-miss{color:var(--lichen);font-weight:700;border-bottom:3px dashed var(--lichen)}.mk-acc{color:var(--gold)}.mk-arrow{color:var(--mute);margin:0 4px}
+mark.mk-x{background:var(--cap);color:#fff;border-radius:2px;padding:0 1px}mark.mk-v{background:var(--mossd);color:#fff;border-radius:2px;padding:0 1px}
 .foot .msg b{font:800 17px var(--px);display:block;margin-bottom:6px}
 .foot.ok{background:#253d14;border-color:var(--moss)}.foot.ok b{color:var(--lichen)}
 .foot.no{background:#3b1a12;border-color:var(--cap)}.foot.no b{color:#ff9d84}
@@ -874,26 +876,58 @@ function foot(kind,o={}){
  const e=LS&&LS.q[LS.k];
  if(kind==='ask'){f.className='foot';f.innerHTML=`<div class="wrap"><div class="msg"></div>${e&&e.t==='match'?'':'<button class="btn" id="ck" disabled>Перевірити</button>'}</div>`;const ck=$('ck');if(ck)ck.onclick=check;return}
  f.className='foot '+(kind==='ok'?'ok':'no');
- f.innerHTML=`<div class="wrap"><div class="msg"><b>${esc(o.head||(kind==='ok'?pick(['Чудово!','Так тримати!','Правильно!','Мохово!'],1)[0]:'Майже!'))}</b>${o.msg?esc(o.msg):''}${o.why?`<br><span style="color:var(--mute)">${esc(o.why)}</span>`:''}</div><button class="btn ${kind==='ok'?'':'red'}" id="nx">Далі</button></div>`;
+ f.innerHTML=`<div class="wrap"><div class="msg"><b>${esc(o.head||(kind==='ok'?pick(['Чудово!','Так тримати!','Правильно!','Мохово!'],1)[0]:'Майже!'))}</b>${o.diff?`<div class="diff">${o.diff}</div>`:''}${o.msg?esc(o.msg):''}${o.why?`<br><span style="color:var(--mute)">${esc(o.why)}</span>`:''}</div><button class="btn ${kind==='ok'?'':'red'}" id="nx">Далі</button></div>`;
  $('nx').onclick=next;$('nx').focus();
 }
+
+/* ---------- де саме помилка ---------- */
+function lcs(a,b,eq){const n=a.length,m=b.length,d=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=eq(a[i],b[j])?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);const ops=[];let i=0,j=0;while(i<n&&j<m){if(eq(a[i],b[j])){ops.push({t:'eq',g:a[i],w:b[j]});i++;j++}else if(d[i+1][j]>=d[i][j+1])ops.push({t:'del',g:a[i++]});else ops.push({t:'ins',w:b[j++]})}while(i<n)ops.push({t:'del',g:a[i++]});while(j<m)ops.push({t:'ins',w:b[j++]});return ops}
+// Літери: у вашому слові червоним — зайві/неправильні, у правильному зеленим — пропущені.
+function charMarks(g,w){const A=[...g],B=[...w],ops=lcs(A,B,(x,y)=>x===y);let gh='',wh='';for(const o of ops){if(o.t==='eq'){gh+=esc(o.g);wh+=esc(o.w)}else if(o.t==='del')gh+=`<mark class="mk-x">${esc(o.g)}</mark>`;else wh+=`<mark class="mk-v">${esc(o.w)}</mark>`}return[gh,wh]}
+function explainDiff(given,want,lang){
+ const loose=LANGS[lang]?LANGS[lang].loose:true;
+ const key=w=>{w=apo(w);return loose?strip(w):w.toLowerCase()};
+ const a=toks(given),b=toks(want);if(!a.length)return '';
+ let ops=lcs(a,b,(x,y)=>key(x)===key(y));
+ // сусідні «зайве + пропущене» = заміна слова
+ const out=[];for(let i=0;i<ops.length;i++){const o=ops[i],n=ops[i+1];if(n&&((o.t==='del'&&n.t==='ins')||(o.t==='ins'&&n.t==='del'))){const g=o.t==='del'?o.g:n.g,w=o.t==='ins'?o.w:n.w;out.push({t:'sub',g,w});i++}else out.push(o)}
+ const tips=new Set();let html='';
+ for(const o of out){
+  if(o.t==='eq'){if(loose?o.g.toLowerCase()===o.w.toLowerCase():o.g===o.w)html+=esc(o.g)+' ';else{const[gh,wh]=charMarks(o.g,o.w);html+=`<span class="mk-acc">${gh}</span><span class="mk-arrow">→</span><span class="mk-ok">${wh}</span> `;tips.add(strip(o.g)===strip(o.w)&&o.g.toLowerCase()!==o.w.toLowerCase()?'діакритика':'регістр літер')}}
+  else if(o.t==='sub'){const close=sim(o.g,o.w)>=0.5;if(close){const[gh,wh]=charMarks(o.g,o.w);html+=`<span class="mk-bad">${gh}</span><span class="mk-arrow">→</span><span class="mk-ok">${wh}</span> `;tips.add('написання')}else{html+=`<s class="mk-bad">${esc(o.g)}</s><span class="mk-arrow">→</span><span class="mk-ok">${esc(o.w)}</span> `;tips.add('слово')}}
+  else if(o.t==='del'){html+=`<s class="mk-bad">${esc(o.g)}</s> `;tips.add('зайве слово')}
+  else{html+=`<span class="mk-miss">${esc(o.w)}</span> `;tips.add('пропущене слово')}}
+ const sortK=x=>x.map(key).sort().join(' ');
+ if(sortK(a)===sortK(b)&&a.map(key).join(' ')!==b.map(key).join(' '))tips.add('порядок слів');
+ return `<span class="mk-lab">Ваша відповідь:</span> ${html.trim()}<br><span class="mk-lab">Правильно:</span> <span class="mk-ok">${esc(want)}</span>${tips.size?`<br><span class="mk-lab">Помилка: ${[...tips].join(', ')}</span>`:''}`;
+}
+
 function check(){
  const e=LS.q[LS.k];if(LS.state!=='ask'||!LS.ans)return;stopMic();
  let r;
  if(e.t==='build_uk'){r={ok:LS.ans.toLowerCase()===toks(e.a).join(' ').toLowerCase()}}
  else if(e.t==='build'){r=compare(LS.ans,toks(e.a).join(' '),S.lang)}
- else if(e.t==='speak'){const ap=L().approx,s=ap?sim(LS.ans.replace(/\s/g,''),e.a.replace(/\s/g,'')):sim(LS.ans,e.a),th=ap?0.5:0.75;r={ok:s>=th,note:s<0.95?'Розпізнано: «'+LS.ans+'»':''};if(!r.ok)r.msg='Розпізнано: «'+LS.ans+'». Послухайте зразок і спробуйте ще.'}if(L().approx&&r.ok)r.note='Розпізнавач чує англійською: «'+LS.ans+'» — звучить близько!'
+ else if(e.t==='speak'){const ap=L().approx,s=ap?sim(LS.ans.replace(/\s/g,''),e.a.replace(/\s/g,'')):sim(LS.ans,e.a),th=ap?0.5:0.75;r={ok:s>=th,note:s<0.95?'Розпізнано: «'+LS.ans+'»':''};if(ap&&r.ok)r.note='Розпізнавач чує англійською: «'+LS.ans+'» — звучить близько!';if(!r.ok)r.msg='Послухайте зразок і спробуйте ще.'}
  else if(e.t==='pick'||e.t==='listen_pick'||e.t==='fill')r={ok:LS.ans===e.a};
  else r=compare(LS.ans,e.a,S.lang);
  LS.state='done';
  app.querySelectorAll('[data-o]').forEach(b=>{b.disabled=true;const v=e.opts[b.dataset.o];if(v===e.a)b.classList.add('good');else if(v===LS.ans)b.classList.add('bad')});
+ app.querySelectorAll('#ansRow .tile').forEach(t=>t.disabled=true);
  const sk=TYPE_SK[e.t];let head=null;
  if(r.ok){LS.right++;S.st.correct++;dayC().correct[sk]++;S.acorns+=1;gainXP(1);skillXP(sk,LS.mode==='raid'?15:10);if(LS.mode==='review')dropMiss(e);
   if(LS.mode==='raid'){LS.combo++;const dmg=10+Math.min(LS.combo-1,5)*2;LS.hp-=dmg;head='Удар! −'+dmg}
-  foot('ok',{head,msg:r.note||'',why:e.t==='listen_type'?e.uk:''})}
+  // правильно, але з дрібницями (діакритика, регістр) — теж показати, де саме
+  const minor=r.note&&['write','listen_type','build'].includes(e.t)&&norm(LS.ans,S.lang)!==norm(e.a,S.lang)?explainDiff(LS.ans,e.a,S.lang):'';
+  foot('ok',{head,diff:minor,msg:minor?'':(r.note||''),why:e.t==='listen_type'?e.uk:''})}
  else{LS.wrong++;addMiss(e);
   if(LS.mode==='raid'){LS.hearts--;LS.combo=0;head='Бос б\u2019є у відповідь!'}else if(!e._again){const c=JSON.parse(JSON.stringify(e));c._again=1;LS.q.push(c)}
-  foot('no',{head,msg:r.msg||('Правильно: '+e.a),why:e.t==='fill'?e.why:''})}
+  let diff='',msg='';
+  if(['write','listen_type','build','speak'].includes(e.t))diff=explainDiff(LS.ans,e.a,S.lang);
+  else if(e.t==='build_uk')diff=explainDiff(LS.ans,e.a,'uk');
+  else if(e.t==='fill'){const [b,a2]=e.q.split('___');diff=`<span class="mk-lab">Ви вставили:</span> ${esc(b)}<s class="mk-bad">${esc(LS.ans)}</s>${esc(a2||'')}<br><span class="mk-lab">Правильно:</span> ${esc(b)}<span class="mk-ok">${esc(e.a)}</span>${esc(a2||'')}`}
+  else diff=`<span class="mk-lab">Ви обрали:</span> <s class="mk-bad">${esc(LS.ans)}</s><br><span class="mk-lab">Правильно:</span> <span class="mk-ok">${esc(e.a)}</span>`;
+  if(e.t==='speak')msg=r.msg;
+  foot('no',{head,diff,msg,why:e.t==='fill'?e.why:''})}
  persist();
 }
 function addMiss(e){const c=JSON.parse(JSON.stringify(e));delete c._again;const m=S.miss[S.lang]=S.miss[S.lang]||[];const k=JSON.stringify([c.t,c.a,c.q]);if(!m.some(x=>JSON.stringify([x.t,x.a,x.q])===k))m.push(c);if(m.length>40)m.shift()}
