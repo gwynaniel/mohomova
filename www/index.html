@@ -586,9 +586,20 @@ function wk(){const k=weekKey();if(!S.wk||S.wk.key!==k)S.wk={key:k,lessons:0,cla
 /* ============================ PLATFORM ============================ */
 let tts=null,dict=null,sample=null;
 let dictCb={p:null,f:null,s:null};
+let sayTok=0;
+function stopSay(){sayTok++;try{tts&&tts.stop&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 async function say(text,slow){
- const lang=L(),rate=slow?0.7:0.95;
- if(tts){try{await tts.speak(text,{language:lang.tts,rate});return}catch(e){const c=e&&e.code;if(c==='not_granted')tts=null;else if(['viewer_stopped','busy','rate_limited'].includes(c))return;else{try{await tts.speak(text,{rate});return}catch(e2){}}}}
+ const my=++sayTok,lang=L(),rate=slow?0.7:0.95;
+ if(tts){
+  try{await tts.speak(text,{language:lang.tts,rate});return}
+  catch(e){
+   // нове відтворення перериває старе — тоді старий текст НЕ повторюємо
+   if(my!==sayTok)return;
+   const c=e&&e.code;if(c==='not_granted')tts=null;else if(['viewer_stopped','busy','rate_limited'].includes(c))return;
+   else{try{await tts.speak(text,{rate});return}catch(e2){if(my!==sayTok)return}}
+  }
+ }
+ if(my!==sayTok)return;
  try{if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang.ss;u.rate=rate;speechSynthesis.speak(u)}}catch(e){}
 }
 const canListen=()=>!!tts||('speechSynthesis' in window);
@@ -694,7 +705,7 @@ let view='home',LS=null,TU=null,T=null;
 function stats(){$('xp')&&($('xp').textContent=S.xp);$('streak').textContent=S.streak;$('acorns').textContent=S.acorns;$('tl').textContent=totalLvl()}
 function applyUi(){const d=document.documentElement;if(S.ui.font==='std')delete d.dataset.font;else d.dataset.font=S.ui.font;if(S.ui.size==='m')delete d.dataset.size;else d.dataset.size=S.ui.size}
 function setNav(){document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===view)))}
-function go(v){stopMic();const f=$('foot');if(f)f.remove();view=v;render();window.scrollTo(0,0)}
+function go(v){stopMic();stopSay();const f=$('foot');if(f)f.remove();view=v;render();window.scrollTo(0,0)}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('logo').onclick=()=>go('home');
 function render(){applyUi();setNav();stats();({home,speak:speakView,quests:questView,hero:heroView,shop:shopView,lesson:lessonView,theory:theoryView,tutor:tutorView}[view]||home)()}
@@ -833,6 +844,7 @@ function startRaid(){if(langLessons(S.lang)<3)return;LS={unit:-1,q:makeRaid(),k:
 
 const TITLES={pick:'Оберіть правильний переклад',match:'Знайдіть пари',listen_pick:'Що ви почули?',listen_type:'Запишіть, що чуєте',build:'Перекладіть, склавши речення',build_uk:'Перекладіть українською',fill:'Заповніть пропуск',write:'Напишіть переклад',speak:'Скажіть уголос'};
 function lessonView(){
+ stopSay();
  if(!LS)return go('home');
  const e=LS.q[LS.k];if(!e)return finish();
  LS.ans=null;LS.state='ask';
@@ -857,7 +869,7 @@ function lessonView(){
  $('qt').onclick=()=>go('home');
  const audio=e.audio||(e.t==='build_uk'?e.q:e.t==='speak'?e.a:e.q);
  if($('sp'))$('sp').onclick=()=>say(audio);if($('sl'))$('sl').onclick=()=>say(audio,true);
- if(e.t==='listen_pick'||e.t==='listen_type'||(e.t==='pick'&&e.say))setTimeout(()=>say(audio),250);
+ if(e.t==='listen_pick'||e.t==='listen_type'||(e.t==='pick'&&e.say)){const tok=sayTok;setTimeout(()=>{if(tok===sayTok&&LS&&LS.q[LS.k]===e)say(audio)},250)}
  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');LS.ans=e.opts[b.dataset.o];if($('gp'))$('gp').textContent=LS.ans;if(e.t==='pick'&&!e.say)say(LS.ans);ready2()});
  const tx=$('tx');if(tx){tx.oninput=()=>{LS.ans=tx.value;ready2()};tx.onkeydown=k=>{if(k.key==='Enter'&&!k.shiftKey){k.preventDefault();check()}};tx.focus()}
  if(e.t==='build'||e.t==='build_uk'){LS.sel=[];const row=$('ansRow');const upd=()=>{LS.ans=LS.sel.map(c=>c.textContent).join(' ');ready2()};app.querySelectorAll('#bank .tile').forEach(b=>b.onclick=()=>{if(b.classList.contains('ghost')||LS.state!=='ask')return;b.classList.add('ghost');const c=document.createElement('button');c.className='tile';c.textContent=e.tiles[b.dataset.w];c.onclick=()=>{if(LS.state!=='ask')return;c.remove();b.classList.remove('ghost');LS.sel=LS.sel.filter(x=>x!==c);upd()};LS.sel.push(c);row.appendChild(c);upd()})}

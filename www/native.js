@@ -68,19 +68,24 @@
 
   /* ---------- голос (TTS) ---------- */
   var LANGMAP = { en: 'en-GB', ro: 'ro-RO', cy: 'en-GB' };
+  var ttsTok = 0;
   var ttsApi = {
     speak: function (text, o) {
       o = o || {};
       var lang = LANGMAP[o.language] || (o.language === 'en' ? 'en-GB' : 'en-US');
       if (window.__mohoLangTts) lang = window.__mohoLangTts;
       var rate = o.rate ? Math.max(0.5, Math.min(1.5, o.rate)) : 1;
+      var my = ++ttsTok;
       return TTS.stop().catch(function () {}).then(function () {
+        if (my !== ttsTok) return;
         return TTS.speak({ text: String(text), lang: lang, rate: rate, pitch: 1, volume: 1, category: 'playback' });
-      }).catch(function () {
+      }).catch(function (e) {
+        // перерване новим звуком — старий текст не повторюємо
+        if (my !== ttsTok) throw e;
         return TTS.speak({ text: String(text), lang: 'en-US', rate: rate });
       });
     },
-    stop: function () { return TTS.stop(); },
+    stop: function () { ttsTok++; return TTS.stop(); },
     onState: function () {}
   };
 
