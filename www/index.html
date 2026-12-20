@@ -686,10 +686,13 @@ let sayTok=0;
 /* ---------- записана озвучка курсу (нейронні голоси Piper) ---------- */
 function sha1(str){const b=new TextEncoder().encode(str),l=b.length,w=new Uint32Array(((l+8>>6)+1)*16);for(let i=0;i<l;i++)w[i>>2]|=b[i]<<(24-(i&3)*8);w[l>>2]|=0x80<<(24-(l&3)*8);w[w.length-1]=l*8;let h0=0x67452301,h1=0xEFCDAB89,h2=0x98BADCFE,h3=0x10325476,h4=0xC3D2E1F0;const W=new Uint32Array(80);for(let i=0;i<w.length;i+=16){for(let t=0;t<16;t++)W[t]=w[i+t];for(let t=16;t<80;t++){const x=W[t-3]^W[t-8]^W[t-14]^W[t-16];W[t]=(x<<1)|(x>>>31)}let a=h0,b2=h1,c=h2,d=h3,e=h4;for(let t=0;t<80;t++){const f=t<20?(b2&c)|(~b2&d):t<40?b2^c^d:t<60?(b2&c)|(b2&d)|(c&d):b2^c^d,k=t<20?0x5A827999:t<40?0x6ED9EBA1:t<60?0x8F1BBCDC:0xCA62C1D6;const tmp=(((a<<5)|(a>>>27))+f+e+k+W[t])>>>0;e=d;d=c;c=(b2<<30)|(b2>>>2);b2=a;a=tmp}h0=(h0+a)>>>0;h1=(h1+b2)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;h4=(h4+e)>>>0}return[h0,h1,h2,h3,h4].map(x=>x.toString(16).padStart(8,'0')).join('')}
 const CLIPS={};for(const [k,v] of Object.entries(window.MOHO_AUDIO||{}))CLIPS[k]=new Set(v.split(' '));
-function clipFor(text,lang){lang=lang||S.lang;const c=CLIPS[lang];if(!c)return null;const h=sha1(String(text).trim()).slice(0,10);return c.has(h)?'audio/'+lang+'/'+h+'.mp3':null}
+function clipFor(text,lang){lang=lang||S.lang;const c=CLIPS[lang];if(!c)return null;const h=sha1(String(text).trim()).slice(0,10);return c.has(h)?{lang,h}:null}
+// пакет озвучки мови завантажується один раз, коли вперше потрібен
+const PACKS={};function loadPack(lang){const have=window.MOHO_AUDIO_PACKS&&MOHO_AUDIO_PACKS[lang];if(have)return Promise.resolve(have);return PACKS[lang]=PACKS[lang]||new Promise((res,rej)=>{const s2=document.createElement('script');s2.src='audio/pack-'+lang+'.js';s2.onload=()=>res(MOHO_AUDIO_PACKS[lang]);s2.onerror=()=>{delete PACKS[lang];rej(new Error('pack'))};document.head.appendChild(s2)})}
+const CLIPURL={};async function clipUrl(c){const k=c.lang+c.h;if(CLIPURL[k])return CLIPURL[k];const p=await loadPack(c.lang),b=atob(p[c.h]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return CLIPURL[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}
 let curAudio=null;
 function stopSay(){sayTok++;try{if(curAudio){curAudio.pause();curAudio=null}}catch(e){}try{window.MohoPiper&&MohoPiper.stop()}catch(e){}try{tts&&tts.stop&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
-function playClip(src,slow,my){return new Promise((res,rej)=>{const a=new Audio(src);a.playbackRate=slow?0.72:1;try{a.preservesPitch=true}catch(e){}curAudio=a;a.onended=()=>res();a.onerror=()=>rej(new Error('clip'));a.play().catch(rej)})}
+async function playClip(c,slow,my){const src=await clipUrl(c);if(my!==sayTok)return;return new Promise((res,rej)=>{const a=new Audio(src);a.playbackRate=slow?0.72:1;try{a.preservesPitch=true}catch(e){}curAudio=a;a.onended=()=>res();a.onerror=()=>rej(new Error('clip'));a.play().catch(rej)})}
 // say(text, slow, {voice:true}) — voice: голос учителя (Piper) для текстів, яких немає в записах
 async function say(text,slow,o){
  text=String(text||'');if(!text.trim())return;
@@ -848,7 +851,7 @@ function curLvl(){const l=S.start[S.lang];return langLvls(S.lang).includes(l)?l:
 function unitPct(u){return Math.min(1,(S.done[u.id]||0)/3)}
 function langLessons(k){return LANGS[k].units.reduce((a,u)=>a+(S.done[u.id]||0),0)}
 function langTabs(){return `<div class="tabs" role="group" aria-label="Мова">${Object.entries(LANGS).map(([k,v])=>`<button class="tab" data-l="${k}" aria-pressed="${k===S.lang}">${v.code} · ${esc(v.name)}</button>`).join('')}</div>`}
-function bindTabs(){app.querySelectorAll('.tab[data-l]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;persist();render()})}
+function bindTabs(){app.querySelectorAll('.tab[data-l]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;persist();loadPack(S.lang).catch(()=>{});render()})}
 
 function streakCard(){
  const t=today(),days=[...Array(7)].map((_,i)=>addDays(t,i-6)),WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
@@ -1000,7 +1003,7 @@ function shopView(){
 
 /* ============================ LESSON ============================ */
 const PICS=window.MOHO_PICS||{};
-const picOf=v=>PICS[v[1]]?'pics/'+PICS[v[1]]:null;
+const picOf=v=>PICS[v[1]]||null;
 // вибрати n варіантів із різними картинками
 function picSet(V,v,n){const out=[v],used=new Set([picOf(v)]);for(const x of shuf(V)){if(out.length>=n)break;const p=picOf(x);if(x!==v&&p&&!used.has(p)){used.add(p);out.push(x)}}return out.length>=Math.min(n,3)?shuf(out):null}
 function makeLesson(u,lightAll){
@@ -1415,7 +1418,7 @@ function voiceSheet(){
 /* ============================ START ============================ */
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({lang:S.lang,view:['home','speak','quests','hero','shop'].includes(view)?view:'home'}));
-function boot(d){if(d&&d.lang&&LANGS[d.lang])S.lang=d.lang;if(d&&d.view)view=d.view;checkStreak();genQuests();render()}
+function boot(d){setTimeout(()=>loadPack(S.lang).catch(()=>{}),1500);if(d&&d.lang&&LANGS[d.lang])S.lang=d.lang;if(d&&d.view)view=d.view;checkStreak();genQuests();render()}
 if(hot&&hot.ready)hot.ready(boot);else boot(null);
 }
 </script>

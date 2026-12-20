@@ -1,11 +1,12 @@
 """Озвучує всі слова й речення курсів Мохомови нейронними голосами Piper.
 
 Запуск з кореня репозиторію:  python3 tools/gen_audio.py <тека_з_голосами>
-Результат: www/audio/<мова>/<хеш>.mp3 і www/audio/index.js (мапа текст → файл).
+Результат: www/audio/pack-<мова>.js (MP3 у base64) і www/audio/index.js (список хешів текстів).
+Окремі MP3 кешуються в tools/cache/<мова>/, щоб не синтезувати повторно.
 Синдарин читається валлійськими правилами espeak (синдарин побудований на
 валлійській фонетиці), клінгонська — за фонетикою Окранда, обидві англомовним голосом.
 """
-import hashlib, json, os, re, subprocess, sys, tempfile, unicodedata, wave
+import base64, hashlib, json, os, re, subprocess, sys, tempfile, unicodedata, wave
 import numpy as np
 from piper_tts import PiperVoice
 from piper_tts.voice import SynthesisConfig
@@ -107,7 +108,7 @@ def texts(L):
 index = {}
 for lang, vname in VOICES.items():
     voice = PiperVoice.load(os.path.join(VD, vname + '.onnx'))
-    d = os.path.join(OUT, lang); os.makedirs(d, exist_ok=True)
+    d = os.path.join(ROOT, 'tools', 'cache', lang); os.makedirs(d, exist_ok=True)
     keep = set()
     for t in texts(LANGS[lang]):
         k = key(t); keep.add(k + '.mp3')
@@ -118,6 +119,9 @@ for lang, vname in VOICES.items():
     for f in os.listdir(d):
         if f not in keep: os.remove(os.path.join(d, f))
     index[lang] = sorted(k[:-4] for k in keep)
+    pack = {k: base64.b64encode(open(os.path.join(d, k + '.mp3'), 'rb').read()).decode() for k in index[lang]}
+    with open(os.path.join(OUT, 'pack-' + lang + '.js'), 'w') as f:
+        f.write('// Озвучка курсу (' + lang + '), MP3 у base64. Згенеровано tools/gen_audio.py\n(window.MOHO_AUDIO_PACKS=window.MOHO_AUDIO_PACKS||{})[' + json.dumps(lang) + ']=' + json.dumps(pack) + ';\n')
     print(lang, len(keep))
 
 with open(os.path.join(OUT, 'index.js'), 'w') as f:
