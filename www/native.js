@@ -12,7 +12,7 @@
     try { if (r && r.value) Object.assign(cfg, JSON.parse(r.value)); } catch (e) {}
     // старий ключ Claude більше не використовується — вчитель тепер на Gemini
     if (/^sk-ant/.test(cfg.key || '')) cfg.key = '';
-    if (!/^gemini/.test(cfg.model || '')) cfg.model = 'gemini-flash-latest';
+    if (!/^gemini/.test(cfg.model || '') || cfg.model === 'gemini-flash-lite-latest') cfg.model = 'gemini-flash-latest';
   }).catch(function () {});
   function saveCfg() { Prefs.set({ key: 'cfg', value: JSON.stringify(cfg) }).catch(function () {}); }
 
@@ -143,12 +143,13 @@
   window.claude = { use: function (n) { return Promise.resolve(caps[n] || null); } };
   window.__moho = {
     hasKey: function () { return !!cfg.key; },
-    setKey: function (k) { cfg.key = k; saveCfg(); },
+    setKey: function (k) { cfg.key = String(k || '').replace(/\s+/g, ''); saveCfg(); },
     model: function () { return cfg.model; },
     setModel: function (m) { cfg.model = m; saveCfg(); },
     remind: function () { return cfg.remind; },
     setRemind: function (h) { cfg.remind = h; saveCfg(); },
     schedule: function (S) { schedule(S); },
+    test: function () { return sample.test(); },
     provider: 'gemini', native: true
   };
 
