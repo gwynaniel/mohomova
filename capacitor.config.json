@@ -5,7 +5,7 @@
   "android": { "backgroundColor": "#16210e" },
   "ios": { "backgroundColor": "#16210e", "contentInset": "never" },
   "plugins": {
-    "CapacitorHttp": { "enabled": true },
+    "CapacitorHttp": { "enabled": false },
     "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#16210e", "showSpinner": false },
     "LocalNotifications": { "iconColor": "#86ad52" }
   }

@@ -1,4 +1,4 @@
-// Мохомова для Windows: вікно з застосунком і безпечний виклик Claude API з головного процесу.
+// Мохомова для Windows: вікно з застосунком і безпечний виклик ШІ (Gemini) з головного процесу.
 const { app, BrowserWindow, Menu, shell, ipcMain, Notification } = require('electron');
 const path = require('path');
 
@@ -21,19 +21,21 @@ function create() {
   });
 }
 
-// Запит до Claude API робить головний процес (без обмежень CORS у вікні).
-ipcMain.handle('claude', async (_e, { key, body }) => {
+// Запит до ШІ (Google Gemini) робить головний процес: лише на дозволений хост.
+ipcMain.handle('post', async (_e, { url, headers, body }) => {
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify(body),
-    });
-    const text = await r.text();
-    return { status: r.status, text };
+    if (!String(url).startsWith('https://generativelanguage.googleapis.com/')) return { status: 0, text: 'blocked' };
+    const r = await fetch(url, { method: 'POST', headers, body });
+    return { status: r.status, text: await r.text() };
   } catch (err) {
     return { status: 0, text: String(err) };
   }
+});
+
+// Мікрофон для розмови з учителем
+app.whenReady().then(() => {
+  const { session } = require('electron');
+  session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'media' || perm === 'notifications'));
 });
 
 // Нагадування про стрік, поки застосунок відкритий або згорнутий.

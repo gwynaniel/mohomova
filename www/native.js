@@ -7,9 +7,12 @@
       LN = Pl.LocalNotifications, WB = Pl.WidgetBridge, SB = Pl.StatusBar;
 
   /* ---------- налаштування (кеш у пам'яті, джерело — Preferences) ---------- */
-  var cfg = { key: '', model: 'claude-sonnet-5-5', remind: 19 };
+  var cfg = { key: '', model: 'gemini-flash-latest', remind: 19 };
   var cfgReady = Prefs.get({ key: 'cfg' }).then(function (r) {
     try { if (r && r.value) Object.assign(cfg, JSON.parse(r.value)); } catch (e) {}
+    // старий ключ Claude більше не використовується — вчитель тепер на Gemini
+    if (/^sk-ant/.test(cfg.key || '')) cfg.key = '';
+    if (!/^gemini/.test(cfg.model || '')) cfg.model = 'gemini-flash-latest';
   }).catch(function () {});
   function saveCfg() { Prefs.set({ key: 'cfg', value: JSON.stringify(cfg) }).catch(function () {}); }
 
@@ -126,35 +129,14 @@
     stop: function () { return SR.stop().catch(function () {}).then(function () { setTimeout(finish, 250); }); }
   };
 
-  /* ---------- ШІ-вчитель через Claude API ---------- */
-  function callClaude(input, opts) {
+  /* ---------- ШІ-вчитель через Google Gemini (ваш безкоштовний ключ) ---------- */
+  var sample = window.MohoGemini.make(function (url, headers, body) {
     return cfgReady.then(function () {
-      if (!cfg.key) { var e = new Error('no key'); e.code = 'no_key'; throw e; }
-      var messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input;
-      return fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01',
-                   'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: cfg.model, max_tokens: 1500, messages: messages })
-      }).catch(function () { var e = new Error('offline'); e.code = 'offline'; throw e; });
-    }).then(function (r) {
-      if (r.status === 401 || r.status === 403) { var e = new Error('bad key'); e.code = 'bad_key'; throw e; }
-      if (r.status === 429 || r.status === 529) { var e2 = new Error('busy'); e2.code = 'rate_limited'; throw e2; }
-      if (!r.ok) { var e3 = new Error('http ' + r.status); e3.code = 'http'; throw e3; }
-      return r.json();
-    }).then(function (j) {
-      return (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('');
+      return fetch(url, { method: 'POST', headers: headers, body: body }).then(function (r) {
+        return r.text().then(function (t) { return { status: r.status, text: t }; });
+      }, function () { return { status: 0, text: '' }; });
     });
-  }
-  function sample(input, opts) { return callClaude(input, opts).then(function (t) { return { text: t, truncated: false }; }); }
-  sample.json = function (input, opts) {
-    return callClaude(input, opts).then(function (t) {
-      var a = t.indexOf('{'), b = t.lastIndexOf('}');
-      if (a < 0 || b < a) return { reply: t };
-      try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return { reply: t }; }
-    });
-  };
-  sample.limits = function () { return Promise.resolve({ images: false, webSearch: false }); };
+  }, function () { return cfg; });
 
   /* ---------- API, яке очікує код застосунку ---------- */
   var caps = { tts: TTS ? ttsApi : null, dictation: SR ? dictApi : null, sample: sample, db: null, user: null };
@@ -166,7 +148,8 @@
     setModel: function (m) { cfg.model = m; saveCfg(); },
     remind: function () { return cfg.remind; },
     setRemind: function (h) { cfg.remind = h; saveCfg(); },
-    schedule: function (S) { schedule(S); }
+    schedule: function (S) { schedule(S); },
+    provider: 'gemini', native: true
   };
 
   /* ---------- старт ---------- */
