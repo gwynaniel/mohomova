@@ -84,45 +84,48 @@
     for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var c = BUF[y * W + x]; if (c) { ctx.fillStyle = c; ctx.fillRect((ox || 0) + x, (oy || 0) + y, 1, 1); } }
   }
 
-  // ---------- волосся ----------
+  // ---------- волосся (ті самі стилі, що й на портреті) ----------
   var HX = 24, HY = 13; // центр голови
-  function hairBack(av, by) {
-    var c = A.HAIRCOL[av.hairCol || 0];
-    if (av.sex === 'f' && av.hair === 0) { rr(c, 14, 9 + by, 20, 18, 6); }
-    if (av.sex === 'f' && av.hair === 1) { cap(c, 33, 12 + by, 36, 22 + by, 2.6); P('#d4573b', 32, 11 + by, 2, 2); }
-    if (av.sex === 'f' && av.hair === 2) { for (var i = 0; i < 5; i++) ell(c, 16 + i * 4, 21 + by + (i % 2), 3, 3); }
-    if (av.sex === 'm' && av.hair === 2) { ell(c, HX, 3 + by, 4, 3.2); }
+  function R(hex) { return window.MohoLook ? MohoLook.ramp(hex) : { b: hex, d: shade(hex, .8), d2: shade(hex, .65), l: shade(hex, 1.1), l2: shade(hex, 1.25), o: shade(hex, .45) }; }
+  function hairBack(lk, by) {
+    var r = R(lk.hairCol), c = r.b, o = r.o, s = lk.hair;
+    if (s === 2) { rr(c, 14, 9 + by, 20, 18, 6, o); }
+    if (s === 3) { rr(c, 13, 9 + by, 22, 20, 7, o); P(r.d, 14, 24 + by, 1, 3); P(r.d, 33, 24 + by, 1, 3); }
+    if (s === 4) { rr(c, 14, 8 + by, 20, 14, 6, o); }
+    if (s === 5) { cap(c, 33, 12 + by, 36, 23 + by, 2.4, o); }
+    if (s === 6) { ell(c, HX, 2.5 + by, 4, 3.2, o); }
+    if (s === 7) { for (var i = 0; i < 6; i++) ell(c, 15 + i * 3.6, 6 + by + (i % 2) * 1.5, 3.4, 3.4, o); ell(c, 15, 15 + by, 3, 4, o); ell(c, 33, 15 + by, 3, 4, o); }
+    if (s === 9) { for (var k = 0; k < 4; k++) ell(c, 15.5 + k * 0.3, 19 + by + k * 3, 2, 1.8, o); }
   }
-  function hairFront(av, by) {
-    var c = A.HAIRCOL[av.hairCol || 0], d = shade(c, 0.78), l = shade(c, 1.3);
-    var s = av.sex, h = av.hair, y = HY + by;
-    // шапочка волосся по верху голови
-    paint(mask(HX - 10, y - 10, HX + 10, y + 2, function (a, b) { var A1 = (a - HX) / 9.6, B1 = (b - y + 0.5) / 9; return A1 * A1 + B1 * B1 <= 1 && b < y - 1.5 + Math.abs(a - HX) * 0.35; }), c);
-    if (s === 'f') {
-      if (h === 0) { cap(c, 15, y - 3, 15, y + 9, 2.2, false); cap(c, 33, y - 3, 33, y + 9, 2.2, false); P(l, HX - 5, y - 7, 4, 1); P(d, HX + 1, y - 4, 4, 1); }
-      if (h === 1) { poly(c, [[HX - 9, y - 3], [HX - 3, y - 5], [HX - 6, y - 1]], false); P(l, HX - 4, y - 7, 5, 1); }
-      if (h === 2) { for (var i = -2; i <= 2; i++) ell(c, HX + i * 4, y - 6 + Math.abs(i) * 1.2, 3, 2.6, false); ell(c, 15, y + 2, 2.4, 3.4, false); ell(c, 33, y + 2, 2.4, 3.4, false); P(l, HX - 3, y - 8, 2, 1); P(l, HX + 3, y - 7, 2, 1); }
-    } else {
-      if (h === 0) { P(l, HX - 4, y - 7, 6, 1); P(d, HX - 8, y - 2, 2, 2); P(d, HX + 7, y - 2, 2, 2); }
-      if (h === 1) { poly(c, [[HX - 9, y - 4], [HX - 7, y - 11], [HX - 4, y - 6], [HX - 1, y - 12], [HX + 2, y - 6], [HX + 6, y - 11], [HX + 9, y - 4]], false); poly(c, [[HX - 9, y - 2], [HX - 4, y - 4], [HX - 7, y + 1]], false); P(l, HX - 2, y - 8, 3, 1); }
-      if (h === 2) { P(l, HX - 1, 1 + by, 2, 1); P(d, HX - 4, y - 8, 8, 1); }
-    }
+  function hairFront(lk, by) {
+    var r = R(lk.hairCol), c = r.b, d = r.d, l = r.l2, o = r.o, s = lk.hair, y = HY + by;
+    if (s !== 8) paint(mask(HX - 10, y - 10, HX + 10, y + 2, function (a, b) { var A1 = (a - HX) / 9.6, B1 = (b - y + 0.5) / 9; return A1 * A1 + B1 * B1 <= 1 && b < y - 1.5 + Math.abs(a - HX) * 0.35; }), c, o);
+    if (s === 1) poly(c, [[HX - 9, y - 4], [HX - 7, y - 11], [HX - 4, y - 7], [HX - 1, y - 12], [HX + 2, y - 7], [HX + 6, y - 11], [HX + 9, y - 4]], o);
+    if (s === 2 || s === 3) { cap(c, 15, y - 3, 15, y + 9, 2.2, false); cap(c, 33, y - 3, 33, y + 9, 2.2, false); }
+    if (s === 4) { cap(c, 15, y - 3, 15, y + 6, 2.2, false); cap(c, 33, y - 3, 33, y + 6, 2.2, false); }
+    if (s === 7) { for (var i = -2; i <= 2; i++) ell(c, HX + i * 4, y - 6 + Math.abs(i) * 1.2, 3, 2.6, false); }
+    if (s === 8) { rr(c, HX - 3, y - 13, 6, 9, 2, o); P(d, HX - 8, y - 6, 3, 1); P(d, HX + 6, y - 6, 3, 1); }
+    if (s === 9) cap(c, 15.5, y - 2, 15.5, y + 6, 2, false);
+    var bg = lk.bangs;
+    if (bg === 1) for (var x = HX - 8; x <= HX + 8; x++) P(c, x, y - 5, 1, x % 2 ? 2 : 3);
+    if (bg === 2) poly(c, [[HX - 9, y - 6], [HX + 9, y - 6], [HX + 9, y - 3], [HX - 4, y - 2], [HX - 9, y + 1]], false);
+    if (bg === 3) { poly(c, [[HX - 1, y - 8], [HX - 9, y - 4], [HX - 9, y + 1]], false); poly(c, [[HX + 1, y - 8], [HX + 9, y - 4], [HX + 9, y + 1]], false); }
+    if (bg === 4) for (var t = 0; t < 5; t++) poly(c, [[HX - 9 + t * 4, y - 6], [HX - 6 + t * 4, y - 6], [HX - 7 + t * 4, y - 2]], false);
+    if (bg === 5) poly(c, [[HX - 3, y - 7], [HX + 9, y - 6], [HX + 9, y + 4], [HX + 3, y - 2]], false);
+    P(l, HX - 4, y - 8, 5, 1); P(d, HX + 2, y - 5, 4, 1);
   }
 
   // ---------- тіло ----------
-  function body(av, pose) {
-    var skin = A.SKIN[av.skin || 0], sd = shade(skin, 0.86), sk2 = shade(skin, 1.06);
-    var top = A.TOPCOL[av.top || 0], topD = shade(top, 0.78), topL = shade(top, 1.18);
-    var by = pose.by, lg = pose.leg || 0;
-    var pants = av.outfit === 1 ? '#3a5a8a' : '#4d3c2b', shoe = '#2d2016';
+  function body(lk, pose) {
+    var sk = R(lk.skin), skin = sk.b, sd = sk.d, sk2 = sk.l2;
+    var tr = R(lk.top), top = tr.b, topD = tr.d, topL = tr.l, t2 = R(lk.top2);
+    var by = pose.by, lg = pose.leg || 0, cl = lk.clothes;
+    var pants = R(lk.pants || '#4d3c2b').b, shoe = R(lk.shoes || '#3a2a1e').b;
+    var dress = cl === 3;
     // ноги
-    if (av.outfit === 2) {
-      cap(skin, 20, 35, 20 - lg, 40, 1.6); cap(skin, 28, 35, 28 + lg, 40, 1.6);
-    } else {
-      cap(pants, 20.5, 32 + by, 20.5 - lg, 39.5, 2.3); cap(pants, 27.5, 32 + by, 27.5 + lg, 39.5, 2.3);
-    }
+    if (dress) { cap(skin, 20, 35, 20 - lg, 40, 1.6, sk.o); cap(skin, 28, 35, 28 + lg, 40, 1.6, sk.o); }
+    else { cap(pants, 20.5, 32 + by, 20.5 - lg, 39.5, 2.3); cap(pants, 27.5, 32 + by, 27.5 + lg, 39.5, 2.3); }
     ell(shoe, 20 - lg - 0.5, 41.5, 3.2, 1.8); ell(shoe, 28 + lg + 0.5, 41.5, 3.2, 1.8);
-    // руки за тулубом, якщо вперед
     function arm(side, mode) {
       var sx = side === 'L' ? 16.5 : 31.5, sy = 24 + by, dir = side === 'L' ? -1 : 1, hx, hy;
       if (mode === 'up') { hx = sx + dir * 2; hy = 13 + by; }
@@ -132,39 +135,49 @@
       else if (mode === 'swingF') { hx = sx + dir * 0.5 + 1; hy = 31 + by; }
       else if (mode === 'swingB') { hx = sx + dir * 0.5 - 1; hy = 31 + by; }
       else { hx = sx + dir * 1; hy = 31 + by; }
-      cap(top, sx, sy, (sx + hx) / 2, (sy + hy) / 2, 2);
-      cap(skin, (sx + hx) / 2, (sy + hy) / 2, hx, hy, 1.7);
-      ell(skin, hx, hy, 1.9, 1.9);
+      var sleeve = cl === 4 ? top : cl === 3 ? skin : top;
+      cap(sleeve, sx, sy, (sx + hx) / 2, (sy + hy) / 2, 2, cl === 3 ? sk.o : tr.o);
+      cap(skin, (sx + hx) / 2, (sy + hy) / 2, hx, hy, 1.7, sk.o);
+      ell(skin, hx, hy, 1.9, 1.9, sk.o);
     }
     // тулуб
-    if (av.outfit === 2) { trap(top, 24, 22 + by, 13, 19, 14 - by, 3); P(topL, 21, 24 + by, 2, 6); }
-    else { trap(top, 24, 22 + by, 14, 13, 11, 3.5); P(topL, 19, 24 + by, 2, 5); P(topD, 19, 31 + by, 10, 1); }
-    if (av.outfit === 0) { P('#5a3e22', 18, 30 + by, 12, 1); P('#c9a44a', 23, 30 + by, 2, 1); }
-    if (av.outfit === 1) { rr('#3a5a8a', 19.5, 26 + by, 9, 7, 1.5); P('#3a5a8a', 20, 22 + by, 1, 4); P('#3a5a8a', 27, 22 + by, 1, 4); P('#e2b95e', 20, 26 + by, 1, 1); P('#e2b95e', 27, 26 + by, 1, 1); }
-    if (av.outfit === 2) { P('#f6eedc', 23, 22 + by, 2, 1); P(topD, 18, 33 + by, 12, 1); }
+    if (dress) { trap(top, 24, 22 + by, 13, 19, 14 - by, 3, tr.o); P(topL, 21, 24 + by, 2, 6); P(t2.b, 20, 22 + by, 1, 2); P(t2.b, 27, 22 + by, 1, 2); P(topD, 18, 33 + by, 12, 1); }
+    else {
+      trap(top, 24, 22 + by, 14, 13, 11, 3.5, tr.o); P(topL, 19, 24 + by, 2, 5); P(topD, 19, 31 + by, 10, 1);
+      if (cl === 0) { P(t2.b, 18, 30 + by, 12, 1); P(skin, 23, 22 + by, 2, 2); }
+      if (cl === 1) { P(t2.b, 19, 22 + by, 10, 1); P(t2.l2, 22, 23 + by, 1, 3); P(t2.l2, 26, 23 + by, 1, 3); P(topD, 20, 28 + by, 8, 1); }
+      if (cl === 2) { P('#f4efe6', 21, 22 + by, 2, 2); P('#f4efe6', 25, 22 + by, 2, 2); P(t2.d, 24, 24 + by, 1, 7); }
+      if (cl === 4) { rr(t2.b, 21.5, 22 + by, 5, 10, 1, false); P(tr.o, 21, 23 + by, 1, 8); P(tr.o, 27, 23 + by, 1, 8); }
+      if (cl === 5) { P(topD, 21, 22 + by, 6, 1); P(t2.b, 18, 27 + by, 12, 1); }
+    }
     arm('L', pose.armL || 'down'); arm('R', pose.armR || 'down');
-    // шия
     P(sd, 22, 21 + by, 4, 2);
-    // голова — велика й кругла, як у chibi
+    // голова
     var y = HY + by;
-    ell(skin, HX, y, 9.4, 8.6);
+    ell(skin, HX, y, 9.4, 8.6, sk.o);
     ell(sd, HX + 3, y + 4, 4.5, 2.6, false); ell(skin, HX, y, 8, 7.2, false); P(sk2, HX - 5, y - 4, 3, 1);
-    // вуха
-    ell(skin, HX - 9.4, y + 1, 1.4, 2); ell(skin, HX + 9.4, y + 1, 1.4, 2);
+    ell(skin, HX - 9.4, y + 1, 1.4, 2, sk.o); ell(skin, HX + 9.4, y + 1, 1.4, 2, sk.o);
+    if (lk.ear) { var ec = R(lk.earCol || '#e8c040').b; P(ec, HX - 10, y + 3, 1, lk.ear === 2 ? 2 : 1); P(ec, HX + 10, y + 3, 1, lk.ear === 2 ? 2 : 1); }
     // обличчя
-    var ey = y + 1, ec = A.EYECOL[av.eyes || 0], ink = '#22170d';
+    var ey = y + 1, er = R(lk.eyeCol), ink = sk.o;
     if (pose.eyes === 'closed') { P(ink, HX - 6, ey + 1, 3, 1); P(ink, HX + 3, ey + 1, 3, 1); }
-    else if (pose.eyes === 'down') { P(ink, HX - 6, ey + 1, 3, 1); P(ink, HX + 3, ey + 1, 3, 1); P(ec, HX - 5, ey + 2, 2, 1); P(ec, HX + 4, ey + 2, 2, 1); }
+    else if (pose.eyes === 'happy') { P(ink, HX - 5, ey, 1, 1); P(ink, HX - 6, ey + 1, 1, 1); P(ink, HX - 4, ey + 1, 1, 1); P(ink, HX + 4, ey, 1, 1); P(ink, HX + 3, ey + 1, 1, 1); P(ink, HX + 5, ey + 1, 1, 1); }
+    else if (pose.eyes === 'down') { P(ink, HX - 6, ey + 1, 3, 1); P(ink, HX + 3, ey + 1, 3, 1); P(er.b, HX - 5, ey + 2, 2, 1); P(er.b, HX + 4, ey + 2, 2, 1); }
     else {
       P(ink, HX - 6, ey - 1, 3, 1); P(ink, HX + 3, ey - 1, 3, 1);
-      P(ec, HX - 6, ey, 3, 3); P(ec, HX + 3, ey, 3, 3);
-      P(ink, HX - 5, ey + 1, 2, 2); P(ink, HX + 4, ey + 1, 2, 2);
+      P(er.b, HX - 6, ey, 3, 3); P(er.b, HX + 3, ey, 3, 3); P(er.d, HX - 6, ey, 3, 1); P(er.d, HX + 3, ey, 3, 1);
+      P(er.o, HX - 5, ey + 1, 2, 2); P(er.o, HX + 4, ey + 1, 2, 2);
       P('#ffffff', HX - 6, ey, 1, 1); P('#ffffff', HX + 3, ey, 1, 1);
     }
-    if (av.sex === 'f') { P(ink, HX - 7, ey - 1, 1, 1); P(ink, HX + 6, ey - 1, 1, 1); }
-    P('#e8968e', HX - 8, ey + 3, 2, 1); P('#e8968e', HX + 6, ey + 3, 2, 1);
+    if (lk.sex === 'f') { P(ink, HX - 7, ey - 1, 1, 1); P(ink, HX + 6, ey - 1, 1, 1); }
+    if (lk.blush) { P('#e8968e', HX - 8, ey + 3, 2, 1); P('#e8968e', HX + 6, ey + 3, 2, 1); }
     P(shade(skin, 0.72), HX - 1, ey + 3, 1, 1);
-    P('#9a4b3c', HX - 1, ey + 5, 3, 1);
+    if (pose.eyes === 'happy' || lk.mouth === 1) { P('#9a4b3c', HX - 2, ey + 5, 5, 1); P('#fbf6ee', HX - 1, ey + 5, 3, 1); P('#9a4b3c', HX - 1, ey + 6, 3, 1); }
+    else if (lk.mouth === 4) { P('#6a2a2a', HX - 1, ey + 5, 2, 2); }
+    else P('#9a4b3c', HX - 1, ey + 5, 3, 1);
+    if (lk.beard >= 2) { var bc = R(lk.hairCol); P(bc.b, HX - 3, ey + 4, 7, 1); if (lk.beard >= 3) { rr(bc.b, HX - 6, ey + 5, 13, lk.beard === 4 ? 6 : 4, 2, bc.o); P('#9a4b3c', HX - 1, ey + 5, 3, 1); } }
+    else if (lk.beard === 1) for (var bx = HX - 6; bx <= HX + 6; bx += 2) P(sd, bx, ey + 6, 1, 1);
+    if (lk.glasses) { var gc = R(lk.glassCol || '#2a1e14').b; P(gc, HX - 7, ey - 1, 5, 1); P(gc, HX + 2, ey - 1, 5, 1); P(gc, HX - 7, ey + 2, 5, 1); P(gc, HX + 2, ey + 2, 5, 1); P(gc, HX - 2, ey, 4, 1); }
   }
 
   // ---------- предмети на персонажі ----------
@@ -237,6 +250,7 @@
       case 'sleep': p.eyes = 'closed'; p.by = Math.floor(t / 12) % 2; p.fx = 'z'; break;
       case 'magic': p.armL = 'up'; p.armR = 'up'; p.fx = 'spark'; break;
       case 'float': p.dy = -3 - Math.round(Math.sin(t / 5) * 2); p.fx = 'float'; break;
+      case 'cheer': { var hp = [0, -1, -3, -4, -3, -1, 0, 0]; p.dy = hp[t % 8]; p.by = 0; p.armL = 'up'; p.armR = (Math.floor(t / 2) % 2) ? 'wave1' : 'wave2'; p.eyes = 'happy'; break; }
       case 'walk': { var st = Math.floor(t / 2) % 4; p.leg = [1, 0, -1, 0][st]; p.by = st % 2 ? 0 : -1; p.dy = st % 2 ? 0 : -1; p.armL = p.leg > 0 ? 'swingB' : 'swingF'; p.armR = p.leg > 0 ? 'swingF' : 'swingB'; p.eyes = blink ? 'closed' : 'open'; break; }
     }
     return p;
@@ -255,7 +269,8 @@
       P('#86ad52', 4, 39, 1, 1); P('#86ad52', 44, 39, 1, 1); P('#86ad52', 9, 39, 1, 1); P('#86ad52', 40, 38, 1, 2);
     }
     items = items || {};
-    A_SKINTMP = A.SKIN[av.skin || 0];
+    if (window.MohoLook) av = MohoLook.norm(av);
+    A_SKINTMP = av.skin || '#f4d6b6';
     var p = poseFor(idle || 'breathe', t || 0);
     var sw = p.dy < -2 ? 9 : 14;
     P('rgba(0,0,0,.35)', 24 - sw / 2, 42, sw, 2);
@@ -274,7 +289,7 @@
     if (p.fx === 'spark') { for (var k = 0; k < 7; k++) { var a = t / 3 + k; P(k % 2 ? '#ecd062' : '#c98be0', 24 + Math.round(Math.cos(a) * 14), 12 + p.by + Math.round(Math.sin(a) * 7), 1, 1); } }
     if (p.fx === 'float') { for (var f = 0; f < 3; f++) P('#c3d98a', 18 + f * 6, 44 - ((t + f * 3) % 5), 1, 1); }
     if (items.aura) aura(items.aura, t || 0);
-    if (items.pet && !opts.noPet) pet(items.pet, t || 0);
+    if (items.pet && !opts.noPet) pet(items.pet, idle === 'cheer' ? (t || 0) * 2 : (t || 0), 39, idle === 'cheer' ? 41 + [0, -1, -3, -4, -3, -1, 0, 0][((t || 0) + 3) % 8] : 41);
     flush(ctx);
   };
 
@@ -296,7 +311,7 @@
       var tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; var save = BUF; BUF = new Array(W * H);
       pet(it, t || 0, 24, 40); flush(tmp.getContext('2d')); BUF = save; flush(ctx);
       ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, 0, 0, W, H, 24 - 24 * 2.4, 26 - 34 * 2.4, W * 2.4, H * 2.4); return; }
-    var ghost = { sex: 'm', skin: 0, hair: 0, hairCol: 1, outfit: 0, top: 4 };
+    var ghost = window.MohoLook ? MohoLook.norm({ v: 2, sex: 'm', hair: 0, bangs: 0, blush: false }) : {};
     var p = poseFor('breathe', 0);
     body(ghost, p);
     // приглушити силует

@@ -11,6 +11,7 @@
 <script src="native.js"></script>
 <script src="desktop.js"></script>
 <script src="levels.js"></script>
+<script src="portrait.js"></script>
 <script src="avatar.js"></script>
 <script src="audio/index.js"></script>
 <script src="pics/index.js"></script>
@@ -165,6 +166,24 @@ main{padding-bottom:140px}
 .call .hang{width:74px;height:74px;border-radius:50%;background:var(--cap);border:0;box-shadow:0 5px 0 var(--capd);color:#fff;font:800 13px var(--px)}
 .call .mute{width:62px;height:62px;border-radius:50%;background:var(--card);border:2px solid var(--line);color:var(--lichen);font:800 12px var(--px)}
 .vcard{display:grid;gap:10px}.vcard label{display:grid;gap:4px;font-size:15px;color:var(--mute)}.vcard input[type=range]{width:100%;accent-color:var(--moss)}
+</style>
+
+<style>
+.pframe{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}.pframe>div{flex:1 1 210px}
+.portrait{width:min(56vw,232px);height:min(56vw,232px);image-rendering:pixelated;border:6px solid #6b4f2e;box-shadow:0 0 0 3px #2a1e14,inset 0 0 0 3px #a8844e,0 8px 0 #0c1308;background:#2a1e14;display:block}
+.mini{width:96px;height:96px;image-rendering:pixelated;background:#132010;border:3px solid var(--line)}
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 6px}.ctabs .btn{min-height:44px;padding:8px 12px;font-size:15px}
+.crow{margin:10px 0}.crow .note{margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .btn{min-height:42px;padding:8px 12px;font-size:15px}
+.swr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.swc{width:40px;height:40px;border:3px solid var(--line);padding:0}.swc.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.wheelb{width:40px;height:40px;border:3px solid var(--line);background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);border-radius:50%;padding:0}
+.cw{display:grid;justify-items:center;gap:12px}.cw canvas{touch-action:none;border-radius:50%;width:240px;height:240px}
+.cw .row{display:flex;gap:10px;align-items:center;width:100%;max-width:300px}.cw input[type=range]{flex:1;accent-color:var(--moss)}
+.cw .prev{width:56px;height:56px;border:3px solid var(--line)}
+.cheer{display:flex;justify-content:center;margin:6px 0 4px}.cheer canvas{width:168px;height:168px;image-rendering:pixelated}
+.cstick{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:12px;align-items:center;border-bottom:3px solid var(--line)}
+.cstick .portrait{width:132px;height:132px;border-width:4px}
 </style>
 <canvas id="fx"></canvas><div id="hintBox"></div>
 
@@ -944,27 +963,61 @@ function questView(){
  $('rd').onclick=startRaid;showReward();
 }
 
+// ---------- колірне колесо ----------
+function colorWheel(start,onPick){
+ const hsl=MohoLook.hex2hsl(start||'#86ad52');let h=hsl[0],sat=hsl[1],li=hsl[2];
+ $('sheetBox').innerHTML=`<button class="x" id="sx" aria-label="Закрити">X</button><h2>Оберіть колір</h2><div class="cw"><canvas id="cwc" width="240" height="240" aria-label="Колірне колесо: торкніться, щоб обрати відтінок і насиченість"></canvas>
+ <div class="row"><span class="note" style="margin:0">Яскравість</span><input type="range" id="cwl" min="4" max="96" value="${Math.round(li)}" aria-label="Яскравість"></div>
+ <div class="row"><div class="prev" id="cwp"></div><input class="inp" id="cwh" maxlength="7" style="font-size:18px;flex:1" aria-label="Код кольору"></div>
+ <button class="btn gold" id="cwok" style="width:100%;max-width:300px">Обрати</button></div>`;
+ $('sheet').classList.add('on');
+ const cv=$('cwc'),x=cv.getContext('2d'),R0=118;
+ function paintWheel(){const im=x.createImageData(240,240);for(let yy=0;yy<240;yy++)for(let xx=0;xx<240;xx++){const dx=xx-120,dy=yy-120,r=Math.hypot(dx,dy);if(r>R0)continue;const hh=(Math.atan2(dy,dx)*180/Math.PI+360)%360,ss=r/R0*100;const c=MohoLook.hsl2hex(hh,ss,li),n=parseInt(c.slice(1),16),i=(yy*240+xx)*4;im.data[i]=n>>16;im.data[i+1]=(n>>8)&255;im.data[i+2]=n&255;im.data[i+3]=255}x.putImageData(im,0,0);const a=h*Math.PI/180,rr=sat/100*R0;x.strokeStyle=li>55?'#000':'#fff';x.lineWidth=3;x.beginPath();x.arc(120+Math.cos(a)*rr,120+Math.sin(a)*rr,8,0,7);x.stroke()}
+ const cur=()=>MohoLook.hsl2hex(h,sat,li);
+ function upd(full){if(full)paintWheel();$('cwp').style.background=cur();if(document.activeElement!==$('cwh'))$('cwh').value=cur()}
+ function pick(e){const r=cv.getBoundingClientRect(),dx=(e.clientX-r.left)*240/r.width-120,dy=(e.clientY-r.top)*240/r.height-120;h=(Math.atan2(dy,dx)*180/Math.PI+360)%360;sat=Math.min(100,Math.hypot(dx,dy)/R0*100);upd(true)}
+ let drag=false;cv.onpointerdown=e=>{drag=true;cv.setPointerCapture(e.pointerId);pick(e)};cv.onpointermove=e=>{if(drag)pick(e)};cv.onpointerup=()=>drag=false;
+ $('cwl').oninput=()=>{li=+$('cwl').value;upd(true)};
+ $('cwh').oninput=()=>{const v=$('cwh').value.trim();if(/^#?[0-9a-f]{6}$/i.test(v)){const q=MohoLook.hex2hsl(v[0]==='#'?v:'#'+v);h=q[0];sat=q[1];li=q[2];$('cwl').value=Math.round(li);upd(true)}};
+ $('sx').onclick=closeSheet;$('cwok').onclick=()=>{closeSheet();onPick(cur())};
+ upd(true);
+}
+// ---------- редактор персонажа ----------
 function creator(first){
- view='create';setNav();const A=MohoAvatar;
- const d=S.av?JSON.parse(JSON.stringify(S.av)):{name:'',sex:'f',skin:0,hair:0,hairCol:0,outfit:0,top:0,eyes:0};
- const sw=(arr,key)=>arr.map((c,i)=>`<button class="swc ${d[key]===i?'on':''}" data-k="${key}" data-v="${i}" style="background:${c}" aria-label="${key} ${i+1}"></button>`).join('');
- const opt=(names,key)=>names.map((n,i)=>`<button class="btn ${d[key]===i?'gold':'alt'}" data-k="${key}" data-v="${i}">${esc(n)}</button>`).join('');
+ view='create';setNav();const LK=MohoLook;
+ const d=LK.norm(S.av||{v:2});if(!S.av){d.name=''}
+ let tab=creator.tab||'face';
+ const TABS=[['face','Обличчя'],['eyes','Очі'],['hair','Волосся'],['cloth','Одяг'],['acc','Аксесуари'],['bg','Тло']];
+ const chips=(names,key)=>`<div class="chips">${names.map((n,i)=>`<button class="btn ${d[key]===i?'gold':'alt'}" data-k="${key}" data-v="${i}">${esc(n)}</button>`).join('')}</div>`;
+ const colors=(key,pal,allowNone)=>`<div class="swr">${allowNone?`<button class="btn ${!d[key]?'gold':'alt'}" data-c="${key}" data-cv="" style="min-height:40px;padding:6px 10px;font-size:14px">Авто</button>`:''}${pal.map(c=>`<button class="swc ${String(d[key]).toLowerCase()===c?'on':''}" data-c="${key}" data-cv="${c}" style="background:${c}" aria-label="Колір ${c}"></button>`).join('')}<button class="wheelb" data-w="${key}" aria-label="Колірне колесо — будь-який колір"></button>${d[key]&&!pal.includes(String(d[key]).toLowerCase())?`<span class="swc on" style="background:${d[key]};display:inline-block"></span>`:''}</div>`;
+ const row=(t,html)=>`<div class="crow"><p class="note">${t}</p>${html}</div>`;
+ const tog=(key,label)=>`<label style="display:flex;gap:8px;align-items:center;font-size:16px;margin:8px 0"><input type="checkbox" data-t="${key}" ${d[key]?'checked':''} style="width:22px;height:22px;accent-color:var(--moss)">${label}</label>`;
+ function panel(){
+  if(tab==='face')return row('Колір шкіри',colors('skin',LK.SKINS))+row('Форма обличчя',chips(LK.FACE_N,'face'))+row('Ніс',chips(LK.NOSE_N,'nose'))+row('Рот',chips(LK.MOUTH_N,'mouth'))+row('Колір губ',colors('lip',['#e07a7a','#c8405a','#a03040','#e8a0b0','#8a4ab0'],true))+row('Борода й вуса',chips(LK.BEARD_N,'beard'))+tog('blush','Рум\u2019янець')+tog('freckles','Ластовиння');
+  if(tab==='eyes')return row('Форма очей',chips(LK.EYE_N,'eyes'))+row('Колір очей',colors('eyeCol',LK.EYES))+row('Брови',chips(LK.BROW_N,'brow'))+row('Колір брів',colors('browCol',LK.HAIRS.slice(0,8),true))+row('Тіні на повіках',colors('shadow',['#8a4ab0','#3a78c8','#5aa040','#c8403a','#e8c040'],true))+row('Вії',`<div class="chips"><button class="btn ${d.sex==='f'?'gold':'alt'}" data-sex="f">Довгі</button><button class="btn ${d.sex==='m'?'gold':'alt'}" data-sex="m">Короткі</button></div>`);
+  if(tab==='hair')return row('Зачіска',chips(LK.HAIR_N,'hair'))+row('Чубчик',chips(LK.BANGS_N,'bangs'))+row('Колір волосся',colors('hairCol',LK.HAIRS))+row('Кінчики (омбре)',colors('hairTip',['#e070b0','#3a6ad8','#4a9a5a','#e8c46a','#d8d8e8'],true));
+  if(tab==='cloth')return row('Одяг',chips(LK.CLOTH_N,'clothes'))+row('Основний колір',colors('top',LK.CLOTH))+row('Другий колір (комір, оздоблення, футболка)',colors('top2',LK.CLOTH))+row('Штани',colors('pants',['#4d3c2b','#3a5a8a','#2a2a3a','#7a8494','#8a6a44','#5a7a3a']))+row('Взуття',colors('shoes',['#3a2a1e','#2a2a3a','#8a4a2a','#e8e0d0','#c8403a']));
+  if(tab==='acc')return row('Окуляри',chips(LK.GLASS_N,'glasses'))+row('Колір оправи',colors('glassCol',['#2a1e14','#c8403a','#e8c040','#3a78c8','#d8d8e8']))+row('Сережки',chips(LK.EAR_N,'ear'))+row('Колір сережок',colors('earCol',['#e8c040','#d8d8e8','#c8403a','#3aa8a0']))+'<p class="note">Шапки, плащі, улюбленців і аури можна отримати в Крамниці й за досягнення — вони теж з\u2019являються на портреті.</p>';
+  return row('Тло портрета',colors('bg',['#3e5a2a','#2a4a6a','#6a3a5a','#7a5a2a','#2a2a3a','#a8844e']));
+ }
  function draw(){
-  app.innerHTML=`<section class="card"><h3>${first?'Створіть свого персонажа':'Вигляд персонажа'}</h3><div class="av"><canvas id="cvp" class="avbig"></canvas><div style="flex:1">
-  <p class="note">Ім\u2019я</p><input class="inp" id="avn" maxlength="18" value="${esc(d.name)}" placeholder="Як вас звати?" style="font-size:18px">
-  <p class="note">Стать</p><div class="cfg"><button class="btn ${d.sex==='f'?'gold':'alt'}" data-sex="f">Жіноча</button><button class="btn ${d.sex==='m'?'gold':'alt'}" data-sex="m">Чоловіча</button></div></div></div>
-  <p class="note">Зачіска</p><div class="cfg">${opt(A.HAIR[d.sex],'hair')}</div>
-  <p class="note">Колір волосся</p><div class="cfg">${sw(A.HAIRCOL,'hairCol')}</div>
-  <p class="note">Колір шкіри</p><div class="cfg">${sw(A.SKIN,'skin')}</div>
-  <p class="note">Колір очей</p><div class="cfg">${sw(A.EYECOL,'eyes')}</div>
-  <p class="note">Базовий одяг</p><div class="cfg">${opt(A.OUTFITS,'outfit')}</div>
-  <p class="note">Колір одягу</p><div class="cfg">${sw(A.TOPCOL,'top')}</div>
+  app.innerHTML=`<section class="card"><h3>${first?'Створіть свого персонажа':'Вигляд персонажа'}</h3>
+  <div class="cstick"><canvas id="cpp" class="portrait"></canvas><canvas id="cvp" class="mini" style="width:88px;height:88px"></canvas><div style="flex:1;min-width:0"><p class="note" style="margin:0 0 4px">Ім\u2019я</p><input class="inp" id="avn" maxlength="18" value="${esc(d.name)}" placeholder="Як вас звати?" style="font-size:18px;width:100%"></div></div>
+  <div class="ctabs">${TABS.map(t=>`<button class="btn ${tab===t[0]?'gold':'alt'}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
+  <div id="cpanel">${panel()}</div>
+  <div class="cfg" style="margin-top:14px"><button class="btn alt" id="avr">Випадковий вигляд</button></div>
   <button class="btn gold" id="avok" style="width:100%;margin-top:18px">${first?'Почати навчання':'Зберегти'}</button>${first?'':'<button class="btn alt" id="avx" style="width:100%;margin-top:12px">Скасувати</button>'}</section>`;
+  MohoPortrait.animate($('cpp'),()=>({av:d,items:first?{}:eqItems()}));
   MohoAvatar.animate($('cvp'),()=>({av:d,items:first?{}:eqItems(),idle:'breathe'}));
   $('avn').oninput=()=>{d.name=$('avn').value};
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=creator.tab=b.dataset.tab;sfx('tap');draw()});
   app.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>{d.sex=b.dataset.sex;draw()});
-  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{d[b.dataset.k]=+b.dataset.v;draw()});
-  $('avok').onclick=()=>{d.name=($('avn').value||'').trim()||'Мандрівник';S.av=d;persist();first?home():go('hero')};
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{d[b.dataset.k]=+b.dataset.v;sfx('tap');draw()});
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{d[b.dataset.c]=b.dataset.cv;sfx('tap');draw()});
+  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>colorWheel(d[b.dataset.w]||'#86ad52',c=>{d[b.dataset.w]=c;draw()}));
+  app.querySelectorAll('[data-t]').forEach(b=>b.onchange=()=>{d[b.dataset.t]=b.checked;draw()});
+  $('avr').onclick=()=>{const r=a=>a[Math.floor(Math.random()*a.length)];Object.assign(d,{sex:r(['f','m']),skin:r(LK.SKINS.slice(0,7)),face:r([0,1,2]),eyes:r([0,1,2,3]),eyeCol:r(LK.EYES),hair:r([0,1,2,3,4,5,6,7,8,9]),bangs:r([0,1,2,3,4,5]),hairCol:r(LK.HAIRS),mouth:r([0,1,2,3]),nose:r([0,1,2]),clothes:r([0,1,2,3,4,5]),top:r(LK.CLOTH),top2:r(LK.CLOTH),beard:d.sex==='m'&&Math.random()<.4?r([1,2,3,4]):0,glasses:Math.random()<.25?r([1,2,3]):0,freckles:Math.random()<.3,blush:Math.random()<.6});sfx('flip');draw()};
+  $('avok').onclick=()=>{d.name=($('avn').value||'').trim()||'Мандрівник';d.v=2;S.av=d;persist();sfx('ok');first?home():go('hero')};
   if($('avx'))$('avx').onclick=()=>go('hero');
  }
  draw();window.scrollTo(0,0);
@@ -972,7 +1025,7 @@ function creator(first){
 function heroView(){
  const own=S.inv.filter(id=>IT[id]);
  const A=MohoAvatar,av=S.av||{name:'',sex:'f',skin:0,hair:0,hairCol:0,outfit:0,top:0,eyes:0};S.idles=S.idles||['breathe'];
- app.innerHTML=`<section class="card"><div class="av"><canvas id="avc" class="avbig"></canvas><div><b style="font:800 24px var(--px);color:var(--ink)">${esc(av.name||'Мандрівник')}</b><p style="margin:4px 0 0;font:800 17px var(--px);color:var(--lichen)">Загальний рівень ${totalLvl()}</p><p class="note">Жолуді: ${S.acorns} · XP: ${S.xp} · Найкращий стрік: ${S.best}</p><button class="btn alt" id="edav" style="margin-top:10px">Змінити вигляд</button></div></div>
+ app.innerHTML=`<section class="card"><div class="pframe"><canvas id="avp" class="portrait" aria-label="Портрет персонажа"></canvas><div style="display:grid;gap:8px;justify-items:start"><canvas id="avc" class="mini" aria-label="Персонаж"></canvas><div><b style="font:800 24px var(--px);color:var(--ink)">${esc(av.name||'Мандрівник')}</b><p style="margin:4px 0 0;font:800 17px var(--px);color:var(--lichen)">Загальний рівень ${totalLvl()}</p><p class="note">Жолуді: ${S.acorns} · XP: ${S.xp} · Найкращий стрік: ${S.best}</p><button class="btn alt" id="edav" style="margin-top:10px">Змінити вигляд</button></div></div></div>
  <h3 style="margin-top:18px">Idle-анімація</h3><div class="idles">${A.IDLES.map(i=>{const on=S.idles.includes(i.id);return `<button class="btn ${S.idle===i.id?'gold':'alt'}" data-idle="${i.id}" ${on?'':'disabled'} title="${esc(i.d)}">${esc(i.n)}${on?'':`<small>${esc(i.d)}</small>`}</button>`}).join('')}</div></section>
  <section class="card"><h3>Навички</h3><div class="skills">${Object.keys(SK).map(k=>{const x=S.skills[k],l=lvl(x),a=XPT[l-1],b=XPT[l]||a+1;return `<div class="sk">${esc(SK[k])}<b>${l}</b><div class="prog"><b style="width:${l>=99?100:(x-a)/(b-a)*100}%"></b></div><small style="color:var(--mute);font-size:13px">${x} / ${b} XP</small></div>`}).join('')}</div></section>
  <section class="card"><h3>Спорядження · торкніться, щоб вдягти або зняти</h3>${own.length?`<div class="inv">${own.map(id=>`<button class="it" data-i="${id}" aria-pressed="${S.eq[IT[id].s]===id}"><canvas data-ic="${id}"></canvas>${esc(IT[id].n)}<small style="color:${RCOL[IT[id].r]}">${SLOTN[IT[id].s]}</small></button>`).join('')}</div>`:'<p class="note">Предметів ще немає — пройдіть урок, щоб отримати перший.</p>'}</section>
@@ -981,7 +1034,7 @@ function heroView(){
  <section class="card"><h3>Звуки</h3><div class="cfg"><label><input type="checkbox" id="sfxo" ${S.ui.sfx!==false?'checked':''}> Звуки правильних і неправильних відповідей</label>${S.noListen>Date.now()?'<button class="btn alt" id="lsn">Знову вмикати завдання на слухання</button>':''}</div></section>
  <section class="card"><h3>Вигляд і читабельність</h3><p class="note">Шрифт</p><div class="cfg">${[['std','Звичайний (Nunito)'],['dys','Для дислексії (Andika)'],['od','OpenDyslexic для іноземних слів']].map(([k,t])=>`<button class="btn ${S.ui.font===k?'gold':'alt'}" data-uf="${k}">${t}</button>`).join('')}</div><p class="note">Розмір тексту</p><div class="cfg">${[['s','Менший'],['m','Звичайний'],['l','Більший'],['xl','Найбільший']].map(([k,t])=>`<button class="btn ${S.ui.size===k?'gold':'alt'}" data-us="${k}">${t}</button>`).join('')}</div><p style="margin:14px 0 0">Зразок: <span class="sample-tl" style="color:var(--gold)">Mae govannen · Bună ziua · nuqneH · Hello</span> — Раді зустрічі!</p><p class="note">Шрифти для дислексії мають виразніші форми літер, які важче сплутати, а також більші відступи між літерами, словами й рядками і без курсиву. OpenDyslexic підтримує лише латиницю, тож ним показуються слова мовою, яку вивчаєте, а українські написи — шрифтом Andika.</p></section>
  <section class="card"><h3>Предмети за рівні навичок</h3><div class="inv">${LVLIT.map(u=>`<div class="it ${S.inv.includes(u.id)?'':'lock'}"><canvas data-ic="${u.id}"></canvas>${esc(IT[u.id].n)}<small>${esc(SK[u.sk])} ${u.l}</small></div>`).join('')}</div></section>`;
- MohoAvatar.animate($('avc'),()=>({av:S.av||av,items:eqItems(),idle:S.idle||'breathe'}));app.querySelectorAll('[data-ic]').forEach(c=>icon(c,c.dataset.ic));
+ MohoAvatar.animate($('avc'),()=>({av:S.av||av,items:eqItems(),idle:S.idle||'breathe'}));MohoPortrait.animate($('avp'),()=>({av:S.av||av,items:eqItems()}));app.querySelectorAll('[data-ic]').forEach(c=>icon(c,c.dataset.ic));
  $('edav').onclick=()=>creator(false);
  app.querySelectorAll('[data-idle]').forEach(b=>b.onclick=()=>{S.idle=b.dataset.idle;persist();heroView()});
  app.querySelectorAll('[data-uf]').forEach(b=>b.onclick=()=>{S.ui.font=b.dataset.uf;persist();applyUi();heroView()});
@@ -1180,10 +1233,10 @@ function next(){
 document.addEventListener('keydown',k=>{if(view!=='lesson'||k.key!=='Enter'||!LS)return;if(document.activeElement&&document.activeElement.id==='tx')return;if(LS.state==='done'&&$('nx')){k.preventDefault();next()}else if(LS.state==='ask'&&LS.ans){k.preventDefault();check()}});
 function endScreen(title,cards,btns){
  const f=$('foot');if(f)f.remove();
- app.innerHTML=`<div class="done-card"><canvas id="cv" style="width:min(420px,100%);image-rendering:pixelated;border:4px solid var(--line)"></canvas><h1>${esc(title)}</h1>
+ app.innerHTML=`<div class="done-card"><div class="cheer"><canvas id="cv" style="width:min(240px,62vw);height:min(240px,62vw);image-rendering:pixelated;border:4px solid var(--line)" aria-label="Ваш персонаж радісно махає"></canvas></div><h1>${esc(title)}</h1>
  <div class="actions" style="max-width:560px;margin:0 auto">${cards.map(c=>`<div class="theory" style="margin:0"><h3>${esc(c[0])}</h3><div class="big">${esc(c[1])}</div></div>`).join('')}</div>
  <div class="actions" style="max-width:560px;margin:22px auto 0">${btns}</div></div>`;
- scene($('cv'),LS.right*13+5);
+ MohoAvatar.animate($('cv'),()=>({av:S.av||{},items:eqItems(),idle:'cheer'}));
 }
 function finish(){
  const acc=Math.round(LS.right/Math.max(1,LS.right+LS.wrong)*100),d=dayC();
@@ -1329,7 +1382,7 @@ const Rec={
    else if(n>waitS){this.feed=null;res(null)}}})},
  wav(chunks,sr){const len=chunks.reduce((a,c)=>a+c.length,0),ratio=sr/16000,n=Math.floor(len/ratio),all=new Float32Array(len);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length});const b=new DataView(new ArrayBuffer(44+n*2));const w=(p,t)=>{for(let i=0;i<t.length;i++)b.setUint8(p+i,t.charCodeAt(i))};w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,16000,true);b.setUint32(28,32000,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);for(let i=0;i<n;i++){const v=all[Math.floor(i*ratio)];b.setInt16(44+i*2,Math.max(-1,Math.min(1,v))*32767,true)}let bin='';const u=new Uint8Array(b.buffer);for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(bin)}
 };
-const TEACHER={name:'Сова Мохова',av:{sex:'f',skin:0,hair:2,hairCol:5,eyes:2,outfit:2,top:5},items:{face:{sh:'glasses',c:['#2a1e14','#a8d8f0']},body:{sh:'scarf',c:['#86ad52','#ecd062']}}};
+const TEACHER={name:'Сова Мохова',av:{v:2,sex:'f',skin:'#f1c9a2',face:0,eyes:2,eyeCol:'#3a8a4a',hair:6,bangs:3,hairCol:'#d8d8e8',clothes:5,top:'#7a4ab0',top2:'#86ad52',glasses:1,glassCol:'#6b4f2e',mouth:0,blush:true,ear:1,earCol:'#e8c040',bg:'#4a6b2a'},items:{body:{sh:'scarf',c:['#86ad52','#ecd062']}}};
 window.CALL=null;
 function openCall(key){closeSheet();stopMic();T={mode:'chat',key:key||'s:free',level:curLvl(),msgs:[],busy:false,auto:true,draft:'',summary:null,call:true};CALL={on:true,muted:false,st:'Дзвонимо…',t0:Date.now(),idle:'breathe',lvl:0,last:null};go('call')}
 function endCallAudio(){if(!CALL)return;CALL.on=false;try{Rec.close()}catch(e){}stopMic();stopSay()}
@@ -1337,12 +1390,12 @@ function callView(){
  if(!T||!CALL)return go('speak');
  const lang=L(),ti=topicInfo(T.key),voiceOk=sample&&(sample.audio?Rec.ok():!!dict);
  app.innerHTML=`<div class="ls-top"><button class="btn alt" id="bk">Назад</button><h2 style="font-size:16px">Дзвінок · ${esc(ti.title)}</h2></div>
- <div class="call"><div class="who" id="who"><canvas id="tch"></canvas></div><b style="font:800 18px var(--px)">${esc(TEACHER.name)} · ${esc(lang.name)}</b><div class="tm" id="tm">0:00</div><div class="st" id="cst">${esc(CALL.st)}</div>
+ <div class="call"><div class="who" id="who"><canvas id="tch" style="border-radius:50%"></canvas></div><b style="font:800 18px var(--px)">${esc(TEACHER.name)} · ${esc(lang.name)}</b><div class="tm" id="tm">0:00</div><div class="st" id="cst">${esc(CALL.st)}</div>
  <div class="said" id="said"></div><div class="rep tl" id="rep"></div><div class="fixc" id="fixc"></div>
  ${voiceOk?'':`<div class="composer" style="width:100%;position:static"><textarea class="inp" id="in" rows="1" placeholder="Мікрофон недоступний — напишіть відповідь..."></textarea><button class="btn" id="sd">Надіслати</button></div>`}
  <div class="ctr"><button class="mute" id="mu">${CALL.muted?'Увімк. мік.':'Пауза'}</button><button class="hang" id="hg">Завершити</button>${window.MohoPiper&&MohoPiper.enabled()?'<button class="mute" id="vc">Голос</button>':''}</div>
  <p class="note">${sample?(sample.audio?'Говоріть, коли статус «Слухаю». Учитель сам зрозуміє, коли ви закінчили фразу.':dict?'Говоріть, коли статус «Слухаю».':''):'ШІ-вчитель працює в застосунку з ключем Gemini або коли сторінку відкрито в Claude.'}${lang.approx&&!sample.audio?' Розпізнавач англійський — вимовляйте за правилами англійської.':''}</p></div>`;
- MohoAvatar.animate($('tch'),()=>({av:TEACHER.av,items:TEACHER.items,idle:CALL?CALL.idle:'breathe'}),{bg:false});
+ MohoPortrait.animate($('tch'),()=>({av:TEACHER.av,items:TEACHER.items,happy:CALL&&CALL.idle==='wave'}));
  const tm=setInterval(()=>{if(!$('tm')||!CALL)return clearInterval(tm);const s2=Math.floor((Date.now()-CALL.t0)/1000);$('tm').textContent=Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0')},1000);
  $('bk').onclick=()=>{endCallAudio();go('speak')};
  $('hg').onclick=hangUp;
